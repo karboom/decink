@@ -1,0 +1,390 @@
+/* Component gallery tokens.
+   Everything below is a fallback for the pre-JS paint: the adapter rewrites
+   these on :root at runtime, including the dark variant (no `.dark` overrides
+   here — dark flows through the same derived token names). */
+
+:root {
+  color-scheme: light dark;
+
+  --ui-primary: #3b82f6;
+  --ui-on-primary: #ffffff;
+  --ui-primary-soft: #e9f1fe;
+  --ui-primary-hover: #2f75e0;
+  --ui-primary-active: #2867c6;
+
+  --ui-secondary: #8b5cf6;
+  --ui-on-secondary: #ffffff;
+  --ui-success: #22c55e;
+  --ui-on-success: #07130a;
+  --ui-warning: #f59e0b;
+  --ui-on-warning: #1b1103;
+  --ui-danger: #ef4444;
+  --ui-on-danger: #ffffff;
+  --ui-info: #0ea5e9;
+  --ui-on-info: #04212e;
+  --ui-neutral: #64748b;
+  --ui-ring: rgb(59 130 246 / 0.32);
+
+  --ui-bg: #f8fafc;
+  --ui-bg-muted: #eef2f6;
+  --ui-bg-raised: #ffffff;
+  --ui-bg-sunken: #e6ebf1;
+  --ui-border: #dfe6ee;
+  --ui-border-subtle: #eaeff5;
+  --ui-border-strong: #c3ceda;
+
+  --ui-text: #16202b;
+  --ui-text-muted: #4d5b6b;
+  --ui-text-subtle: #6c7a89;
+  --ui-text-disabled: #9aa6b2;
+
+  --ui-shadow: 0 1px 2px rgb(22 32 43 / 0.04), 0 10px 24px -10px rgb(22 32 43 / 0.14);
+  --ui-shadow-sm: 0 1px 2px rgb(22 32 43 / 0.05), 0 1px 3px rgb(22 32 43 / 0.08);
+  --ui-shadow-lg: 0 2px 4px rgb(22 32 43 / 0.05), 0 22px 44px -18px rgb(22 32 43 / 0.2);
+  --ui-shadow-xl: 0 4px 8px rgb(22 32 43 / 0.06), 0 34px 64px -24px rgb(22 32 43 / 0.26);
+
+  --ui-radius: 8px;
+  --ui-radius-sm: 4px;
+  --ui-radius-round: 12px;
+  --ui-border-width: 1px;
+  --ui-border-style: solid;
+  --ui-control-pad-y: 9px;
+  --ui-control-pad-x: 14px;
+  --ui-card-pad: 16px;
+  --ui-gap: 12px;
+  --ui-ease: ease-out;
+  --ui-blur: none;
+  --ui-material: solid;
+
+  --ui-font-size: 16px;
+  --ui-line-height: 1.55;
+  --ui-letter-spacing: 0px;
+  --ui-letter-spacing-heading: normal;
+  --ui-heading-weight: 600;
+  --ui-label-transform: none;
+  --ui-label-tracking: 0.06em;
+  --ui-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --ui-font-display: var(--ui-font-sans);
+  --ui-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ui-transition-duration: 150ms;
+}
+
+.preview-root.is-dark {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ui-bg);
+  font-family: var(--ui-font-sans);
+}
+
+::selection {
+  background: var(--ui-primary-soft);
+  color: var(--ui-text);
+}
+
+/* ---------- scrollbars ----------
+   The stage is the surface you scroll all the time, and the platform default is
+   a wide, theme-blind gutter. Thin tinted thumb on a transparent track, tracked
+   to the theme text color so it reads correctly in dark mode too. */
+:root,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--app-text, var(--ui-text)) 22%, transparent) transparent;
+}
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--app-text, var(--ui-text)) 18%, transparent);
+  background-clip: content-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--app-text, var(--ui-text)) 34%, transparent);
+  background-clip: content-box;
+}
+
+.preview-root {
+  min-height: 100vh;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-size: var(--ui-font-size);
+  line-height: var(--ui-line-height);
+  letter-spacing: var(--ui-letter-spacing);
+  padding: 0 0 40px;
+  position: relative;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Glass needs something behind it: a fixed aurora field derived from the
+   theme's own accents, so backdrop-filter actually has color to blur. */
+.material-glass .preview-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--ui-aura-opacity, 0.55);
+  background:
+    radial-gradient(46% 40% at 16% 6%, color-mix(in srgb, var(--ui-primary) 62%, transparent), transparent 72%),
+    radial-gradient(42% 38% at 84% 14%, color-mix(in srgb, var(--ui-secondary) 55%, transparent), transparent 72%),
+    radial-gradient(50% 44% at 62% 94%, color-mix(in srgb, var(--ui-info) 46%, transparent), transparent 74%);
+}
+
+.material-glass .preview-root > * {
+  position: relative;
+  z-index: 1;
+}
+
+.material-glass .preview-root:not(.is-dark) .u-card,
+.material-glass .preview-root:not(.is-dark) .u-modal-mini {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--ui-shadow);
+}
+
+.material-glass .preview-root.is-dark .u-card,
+.material-glass .preview-root.is-dark .u-modal-mini {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), var(--ui-shadow);
+}
+
+.material-glass .preview-root.is-dark::before {
+  opacity: calc(var(--ui-aura-opacity, 0.55) * 0.8);
+}
+
+/* Element Plus mode: container follows Element tokens */
+.preview-root.mode-element {
+  background: var(--el-bg-color-page, var(--ui-bg));
+  color: var(--el-text-color-primary, var(--ui-text));
+  font-family: var(--el-font-family, var(--ui-font-sans));
+  font-size: var(--el-font-size-base, var(--ui-font-size));
+}
+
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 13px;
+  color: var(--ui-text-muted);
+  border-bottom: 1px solid var(--ui-border-subtle);
+  background: var(--ui-bg-muted);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ui-success);
+  display: inline-block;
+}
+
+.gallery,
+.el-gallery {
+  padding: 12px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ui-gap) + 2px);
+  /* The wall is an audit surface — it fills the stage rather than sitting in a
+     centered reading column. Tile scale itself lives in blocks.css. */
+  max-width: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.u-btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  padding: var(--ui-control-pad-y) var(--ui-control-pad-x);
+  border-radius: var(--ui-radius);
+  border: var(--ui-border-width) solid var(--ui-border);
+  cursor: pointer;
+  background: var(--ui-bg-muted);
+  color: var(--ui-text);
+  transition: filter var(--ui-transition-duration) var(--ui-ease), box-shadow var(--ui-transition-duration) var(--ui-ease);
+}
+.u-btn:hover:not(:disabled) { filter: brightness(0.97); }
+.u-btn:focus-visible { outline: 2px solid var(--ui-ring); outline-offset: 1px; }
+.u-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.u-btn--primary { background: var(--ui-btn-fill, var(--ui-primary)); color: var(--ui-on-primary); }
+.u-btn--secondary { background: var(--ui-secondary); color: var(--ui-on-secondary); }
+.u-btn--success { background: var(--ui-success); color: var(--ui-on-success); }
+.u-btn--warning { background: var(--ui-warning); color: var(--ui-on-warning); }
+.u-btn--danger { background: var(--ui-danger); color: var(--ui-on-danger); }
+.u-btn--outline { background: transparent; border-color: var(--ui-border-strong); color: var(--ui-text); }
+.u-btn--outline:hover:not(:disabled) { background: var(--ui-bg-muted); border-color: var(--ui-text-subtle); }
+.u-btn--ghost { background: transparent; color: var(--ui-text-muted); }
+.u-btn--ghost:hover:not(:disabled) { background: var(--ui-bg-muted); color: var(--ui-text); }
+
+.u-input {
+  font: inherit;
+  font-size: 14px;
+  width: 100%;
+  padding: var(--ui-control-pad-y) calc(var(--ui-control-pad-x) - 2px);
+  border-radius: var(--ui-radius);
+  border: var(--ui-border-width) var(--ui-border-style) var(--ui-border);
+  background: var(--ui-bg-raised);
+  color: var(--ui-text);
+  outline: none;
+  transition: border-color var(--ui-transition-duration) var(--ui-ease), box-shadow var(--ui-transition-duration) var(--ui-ease);
+}
+.u-input::placeholder { color: var(--ui-text-subtle); }
+.u-input:hover { border-color: var(--ui-border-strong); }
+.u-input:focus,
+.u-input:focus-visible {
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 3px var(--ui-ring);
+}
+
+.u-check { font-size: 14px; display: inline-flex; align-items: center; gap: 6px; color: var(--ui-text); }
+.u-check input { accent-color: var(--ui-primary); }
+
+.u-card {
+  border: var(--ui-border-width) var(--ui-border-style) var(--ui-border);
+  border-radius: var(--ui-radius-round);
+  padding: var(--ui-card-pad);
+  background: var(--ui-bg-raised);
+  box-shadow: var(--ui-shadow);
+  -webkit-backdrop-filter: var(--ui-blur, none);
+  backdrop-filter: var(--ui-blur, none);
+  transition: box-shadow var(--ui-transition-duration) var(--ui-ease), transform var(--ui-transition-duration) var(--ui-ease);
+}
+
+/* Gradient surface demo (Y2K / Stripe / Linear brands). */
+.u-card--grad {
+  background: var(--ui-grad, var(--ui-primary));
+  border-color: transparent;
+  color: var(--ui-on-primary);
+}
+.u-card--grad .u-card__body { color: color-mix(in srgb, var(--ui-on-primary) 78%, transparent); }
+.u-card--hover:hover {
+  box-shadow: var(--ui-shadow-lg);
+  border-color: var(--ui-border);
+  transform: translateY(-1px);
+}
+.u-card__title {
+  font-family: var(--ui-font-display);
+  font-weight: var(--ui-heading-weight);
+  letter-spacing: var(--ui-letter-spacing-heading);
+  margin-bottom: 6px;
+}
+.u-card__body { color: var(--ui-text-muted); font-size: 14px; margin: 0 0 12px; }
+
+.u-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--ui-text);
+}
+.u-badge--primary { background: var(--ui-primary); color: var(--ui-on-primary); }
+.u-badge--success { background: var(--ui-success); color: var(--ui-on-success); }
+.u-badge--warning { background: var(--ui-warning); color: var(--ui-on-warning); }
+.u-badge--danger { background: var(--ui-danger); color: var(--ui-on-danger); }
+
+.u-alert {
+  border-radius: var(--ui-radius);
+  padding: calc(var(--ui-control-pad-y) + 1px) var(--ui-control-pad-x);
+  font-size: 14px;
+  margin-bottom: 8px;
+  border: var(--ui-border-width) var(--ui-border-style) transparent;
+}
+.u-alert--info { background: var(--ui-bg-muted); border-color: var(--ui-border); color: var(--ui-info-text, var(--ui-info)); }
+.u-alert--success { background: var(--ui-bg-muted); border-color: var(--ui-border); color: var(--ui-success-text, var(--ui-success)); }
+.u-alert--warning { background: var(--ui-bg-muted); border-color: var(--ui-border); color: var(--ui-warning-text, var(--ui-warning)); }
+.u-alert--danger { background: var(--ui-bg-muted); border-color: var(--ui-border); color: var(--ui-danger-text, var(--ui-danger)); }
+
+.u-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.u-table th, .u-table td {
+  text-align: left;
+  padding: var(--ui-control-pad-y) var(--ui-control-pad-x);
+  border-bottom: var(--ui-border-width) var(--ui-border-style) var(--ui-border-subtle);
+}
+.u-table th {
+  color: var(--ui-text-subtle);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: var(--ui-label-tracking);
+  text-transform: var(--ui-label-transform);
+}
+.u-table tbody tr:hover { background: var(--ui-bg-muted); }
+.u-link { color: var(--ui-primary-text, var(--ui-primary)); text-decoration: none; }
+.u-link:hover { text-decoration: underline; }
+
+.u-tooltip-host { position: relative; display: inline-block; }
+.u-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  background: var(--ui-text);
+  color: var(--ui-bg-raised);
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: var(--ui-radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity var(--ui-transition-duration) var(--ui-ease), transform var(--ui-transition-duration) var(--ui-ease);
+  pointer-events: none;
+  z-index: 2;
+}
+.u-tooltip-host:hover .u-tooltip { opacity: 1; transform: translateY(0); }
+
+.u-modal-mini {
+  border: var(--ui-border-width) var(--ui-border-style) var(--ui-border);
+  border-radius: var(--ui-radius-round);
+  background: var(--ui-bg-raised);
+  box-shadow: var(--ui-shadow-lg);
+  -webkit-backdrop-filter: var(--ui-blur, none);
+  backdrop-filter: var(--ui-blur, none);
+  width: 260px;
+  overflow: hidden;
+}
+.u-modal-mini__header {
+  padding: 12px 14px;
+  font-family: var(--ui-font-display);
+  font-weight: var(--ui-heading-weight);
+  letter-spacing: var(--ui-letter-spacing-heading);
+  border-bottom: var(--ui-border-width) var(--ui-border-style) var(--ui-border-subtle);
+}
+.u-modal-mini__body { padding: var(--ui-card-pad); font-size: 14px; color: var(--ui-text-muted); }
+.u-modal-mini__footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px var(--ui-card-pad); background: var(--ui-bg-muted); }
+
+/* Alert text uses the solid color, so nudge it toward the readable extreme in
+   dark mode (the soft background is the same surface as the page). */
+.preview-root.is-dark .u-alert--info,
+.preview-root.is-dark .u-alert--success,
+.preview-root.is-dark .u-alert--warning,
+.preview-root.is-dark .u-alert--danger {
+  background: var(--ui-bg-raised);
+}
