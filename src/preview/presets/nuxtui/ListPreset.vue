@@ -30,8 +30,13 @@ const rows = ref<Row[]>([])
 const loading = ref(true)
 const searching = ref(false)
 const query = ref('')
-const stageFilter = ref('')
-const ownerFilter = ref('')
+/**
+ * reka-ui rejects an empty-string `SelectItem` value (it is reserved for
+ * clearing the selection), so the neutral option needs a real sentinel.
+ */
+const ANY = 'any'
+const stageFilter = ref(ANY)
+const ownerFilter = ref(ANY)
 const selected = ref<number[]>([])
 let timer = 0
 
@@ -46,14 +51,14 @@ const nav = [
 ]
 
 const stageItems = computed(() => [
-  { label: t('pp.crm.allStage'), value: '' },
+  { label: t('pp.crm.allStage'), value: ANY },
   { label: t('pp.crm.stage.lead'), value: 'lead' },
   { label: t('pp.crm.stage.qualified'), value: 'qualified' },
   { label: t('pp.crm.stage.won'), value: 'won' },
   { label: t('pp.crm.stage.lost'), value: 'lost' },
 ])
 const ownerItems = computed(() => [
-  { label: t('pp.crm.allOwner'), value: '' },
+  { label: t('pp.crm.allOwner'), value: ANY },
   { label: 'Alice', value: 'alice' },
   { label: 'Bob', value: 'bob' },
   { label: 'Carol', value: 'carol' },
@@ -65,8 +70,8 @@ function filtered(): Row[] {
   return allRows.filter(
     (r) =>
       (!q || r.company.toLowerCase().includes(q) || r.contact.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)) &&
-      (!stageFilter.value || r.stage === stageFilter.value) &&
-      (!ownerFilter.value || r.owner === ownerFilter.value),
+      (stageFilter.value === ANY || r.stage === stageFilter.value) &&
+      (ownerFilter.value === ANY || r.owner === ownerFilter.value),
   )
 }
 function load() {
