@@ -169,6 +169,17 @@ body {
   font-size: var(--el-font-size-base, var(--ui-font-size));
 }
 
+/* Other library sandboxes: canvas follows the framework-neutral aliases. */
+.preview-root.mode-prime,
+.preview-root.mode-tdesign,
+.preview-root.mode-shadcn,
+.preview-root.mode-antd {
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: var(--app-font, var(--ui-font-sans));
+  font-size: var(--app-font-size, var(--ui-font-size));
+}
+
 .preview-toolbar {
   display: flex;
   align-items: center;
@@ -193,7 +204,7 @@ body {
 
 .gallery,
 .el-gallery {
-  padding: 12px 14px 24px;
+  padding: 16px 18px 28px;
   display: flex;
   flex-direction: column;
   gap: calc(var(--ui-gap) + 2px);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 组件墙（Element Plus 沙箱）：与 Nuxt UI 墙同一套场景贴片、同样三列瀑布流，
+/** 组件墙（Element Plus 沙箱）：与 Nuxt UI 墙同一套场景贴片、同样四列瀑布流（无分区标题），
  *  控件换成真实的 `el-*`（统一 size="small"），用来回答「这个库套上主题后长什么样」。 */
 import { ref } from 'vue'
 
@@ -124,7 +124,6 @@ const nav = [
   <div class="el-gallery wall">
     <!-- ① 表单 -->
     <section class="g-section">
-      <h2 class="g-section__title">表单 <small>Form</small></h2>
       <div class="g-modules">
         <div class="gt">
           <span class="gt__t">资料</span>
@@ -187,7 +186,6 @@ const nav = [
 
     <!-- ② 好友 -->
     <section class="g-section">
-      <h2 class="g-section__title">好友 <small>People</small></h2>
       <div class="g-modules">
         <div class="gt gt--flush">
           <span class="gt__t">好友列表</span>
@@ -248,7 +246,6 @@ const nav = [
 
     <!-- ③ 消息 -->
     <section class="g-section">
-      <h2 class="g-section__title">消息 <small>Messages</small></h2>
       <div class="g-modules">
         <div class="gt gt--flush">
           <span class="gt__t">会话列表</span>
@@ -270,7 +267,7 @@ const nav = [
           <span class="gt__t">对话</span>
           <div class="gt-chat">
             <div class="gt-b">这个主题能再紧凑点吗？<small>09:21</small></div>
-            <div class="gt-b gt-b--me">已经把贴片压到三列瀑布流了<small>09:22</small></div>
+            <div class="gt-b gt-b--me">已经把贴片压成四列瀑布流了<small>09:22</small></div>
             <div class="gt-r" style="padding-left: 0">
               <el-avatar :size="20">陈</el-avatar>
               <span class="gt-typing"><i /><i /><i /></span>
@@ -314,7 +311,6 @@ const nav = [
 
     <!-- ④ 搜索与筛选 -->
     <section class="g-section">
-      <h2 class="g-section__title">搜索与筛选 <small>Search</small></h2>
       <div class="g-modules">
         <div class="gt">
           <span class="gt__t">搜索</span>
@@ -359,7 +355,6 @@ const nav = [
 
     <!-- ⑤ 任务与日程 -->
     <section class="g-section">
-      <h2 class="g-section__title">任务与日程 <small>Tasks</small></h2>
       <div class="g-modules">
         <div class="gt gt--flush">
           <span class="gt__t">待办（4）</span>
@@ -411,7 +406,6 @@ const nav = [
 
     <!-- ⑥ 交易 -->
     <section class="g-section">
-      <h2 class="g-section__title">交易 <small>Commerce</small></h2>
       <div class="g-modules">
         <div class="gt gt--flush">
           <span class="gt__t">订单商品</span>
@@ -482,7 +476,6 @@ const nav = [
 
     <!-- ⑦ 数据概览 -->
     <section class="g-section">
-      <h2 class="g-section__title">数据概览 <small>Data</small></h2>
       <div class="g-modules">
         <div class="gt">
           <span class="gt__t">关键指标</span>
@@ -523,13 +516,13 @@ const nav = [
         <div class="gt gt--flush">
           <span class="gt__t">客户明细</span>
           <el-table :data="rows" size="small" style="width: 100%">
-            <el-table-column prop="name" label="客户" min-width="90" />
-            <el-table-column label="阶段" width="82">
+            <el-table-column prop="name" label="客户" min-width="76" />
+            <el-table-column label="阶段" width="74">
               <template #default="{ row }">
                 <el-tag :type="row.type" size="small" effect="light">{{ row.stage }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="amount" label="金额" width="72" align="right" />
+            <el-table-column prop="amount" label="金额" width="54" align="right" />
           </el-table>
         </div>
 

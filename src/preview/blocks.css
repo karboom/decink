@@ -11,153 +11,129 @@
 /* ---- wall rhythm ---- */
 .gallery.wall,
 .el-gallery.wall {
-  /* one knob set for the whole wall's tightness */
-  --gt-gap: max(6px, calc(var(--ui-gap, 12px) - 4px));
-  --gt-pad: 6px 8px 7px;
+  /* one knob set for the whole wall's tightness: tiles stay small, their
+     insides get room to breathe */
+  --gt-gap: max(14px, calc(var(--ui-gap, 12px) + 4px));
+  --gt-pad: 10px 12px 11px;
   --gt-radius: var(--app-radius-lg);
 
-  /* shrink the reused .pp-* primitives, but keep them density-reactive */
-  --app-control-pad-y: max(3px, calc(var(--ui-control-pad-y, 9px) - 4px));
-  --app-control-pad-x: max(6px, calc(var(--ui-control-pad-x, 11px) - 3px));
-  --app-card-pad: max(8px, calc(var(--ui-card-pad, 16px) - 6px));
-  --app-gap: max(5px, calc(var(--ui-gap, 12px) - 6px));
+  /* the reused .pp-* primitives sit one notch below page scale, but not two */
+  --app-control-pad-y: max(4px, calc(var(--ui-control-pad-y, 9px) - 3px));
+  --app-control-pad-x: max(8px, calc(var(--ui-control-pad-x, 11px) - 2px));
+  --app-card-pad: max(10px, calc(var(--ui-card-pad, 16px) - 4px));
+  --app-gap: max(6px, calc(var(--ui-gap, 12px) - 4px));
 
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 /* Element's own scale has to follow, or el-* renders at page size. */
 .el-gallery.wall {
-  --el-font-size-base: 12.5px;
-  --el-font-size-extra-small: 11px;
-  --el-component-size: 28px;
-  --el-component-size-small: 24px;
-  --el-component-size-large: 30px;
+  --el-font-size-base: 13px;
+  --el-font-size-extra-small: 11.5px;
+  --el-component-size: 30px;
+  --el-component-size-small: 26px;
+  --el-component-size-large: 32px;
 }
 
 .wall .pp-input,
 .wall .pp-search,
 .wall .pp-select {
-  font-size: 12px;
+  font-size: 13px;
 }
 .wall .pp-btn {
-  font-size: 11.5px;
-  padding: max(3px, calc(var(--ui-control-pad-y, 9px) - 4px)) 9px;
+  font-size: 12px;
+  padding: max(4px, calc(var(--ui-control-pad-y, 9px) - 3px)) 11px;
 }
 .wall .pp-label {
-  font-size: 11px;
-  margin-bottom: 3px;
+  font-size: 12px;
+  margin-bottom: 4px;
 }
 .wall .pp-sub {
-  font-size: 11px;
+  font-size: 12px;
 }
 .wall .pp-avatar {
-  width: 22px;
-  height: 22px;
-  font-size: 10px;
+  width: 24px;
+  height: 24px;
+  font-size: 10.5px;
 }
 .wall .pp-badge {
-  font-size: 10.5px;
-  padding: 1px 7px;
-}
-.wall .pp-chip {
   font-size: 11px;
   padding: 2px 8px;
 }
+.wall .pp-chip {
+  font-size: 12px;
+  padding: 3px 9px;
+}
 .wall .pp-nav-item {
-  padding: 2px 7px;
-  font-size: 11px;
-  gap: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  gap: 7px;
 }
 .wall .pp-nav-icon {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 .wall .pp-row {
-  gap: 6px;
+  gap: 8px;
 }
 .wall .pp-divider {
-  margin: 5px 0;
+  margin: 7px 0;
 }
 .wall .pp-table {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .wall .pp-table th,
 .wall .pp-table td {
-  padding: 3px 6px;
+  padding: 5px 8px;
 }
 .wall .pp-bubble {
-  padding: 5px 8px;
-  font-size: 11.5px;
-  line-height: 1.45;
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .wall .pp-msg {
-  gap: 6px;
+  gap: 7px;
   max-width: 100%;
 }
 
-/* ---- sections ---- */
-.g-section {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-/* The title row carries a hairline so a section header costs one line, not a
-   heading block. */
-.g-section__title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  font-family: var(--app-font-display, var(--ui-font-display));
-  font-size: 11px;
-  font-weight: var(--app-heading-weight, 600);
-  letter-spacing: var(--app-label-tracking, 0.06em);
-  text-transform: var(--app-label-transform, none);
-  color: var(--app-text-subtle);
-}
-.g-section__title small {
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--app-text-disabled);
-}
-.g-section__title::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--app-border);
-}
-
 /* ---- waterfall columns ---- */
-/* The whole wall is a three-column newspaper: scenario blocks flow down column
-   1, then 2, then 3, and the browser balances the three. Tiles never split
-   (`break-inside`), section titles never strand (`break-after`). */
+/* Four balanced columns: 26 tiles flow down column 1 → 2 → 3 → 4 and the
+   browser evens the columns out. There are no group titles — the scenario
+   wrappers survive only as the flow order. */
 .gallery.wall,
 .el-gallery.wall {
   display: block;
-  columns: 3;
+  columns: 4;
   column-gap: var(--gt-gap);
   column-fill: balance;
 }
-@media (max-width: 1080px) {
+/* The studio stage is ~1036px wide at a 1440px window (352px sidebar), so four
+   columns hold down to 900px, then fold to 3 / 2 / 1. */
+@media (max-width: 900px) {
+  .gallery.wall,
+  .el-gallery.wall {
+    columns: 3;
+  }
+}
+@media (max-width: 700px) {
   .gallery.wall,
   .el-gallery.wall {
     columns: 2;
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 480px) {
   .gallery.wall,
   .el-gallery.wall {
     columns: 1;
   }
 }
+/* The scenario wrapper is now pure grouping: it costs no extra space, so the
+   gaps read as one even masonry. */
 .g-section {
+  display: block;
   break-inside: auto;
-  margin-bottom: calc(var(--gt-gap) + 5px);
-}
-.g-section__title {
-  break-after: avoid;
+  margin: 0;
 }
 /* Tiles stack inside whatever column they land in — no nested grid. */
 .g-modules {
@@ -169,9 +145,9 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
   margin: 0 0 var(--gt-gap);
-  padding: 7px 9px 8px;
+  padding: var(--gt-pad);
   background: var(--app-surface);
   border: var(--app-border-width, 1px) var(--app-border-style, solid) var(--app-border);
   border-radius: var(--gt-radius);
@@ -185,49 +161,44 @@
 .gt:hover {
   border-color: var(--app-border-strong);
 }
-.gt:last-child {
-  margin-bottom: 0;
-}
 .gt__t {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: var(--app-label-tracking, 0.06em);
   text-transform: var(--app-label-transform, none);
   color: var(--app-text-subtle);
+  margin-bottom: 1px;
 }
 .gt__hint {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--app-text-disabled);
 }
 .gt__err {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--app-danger);
 }
 /* A tile that is mostly a list: rows breathe edge to edge. */
 .gt--flush {
-  padding: 7px 4px 5px;
+  padding: 10px 5px 6px;
   overflow: hidden;
 }
 .gt--flush > .gt__t {
-  padding: 0 5px;
-}
-.gt-list {
-  display: flex;
-  flex-direction: column;
+  padding: 0 6px;
 }
 
 /* ---- generic tile row (avatar + text + trailing meta) ---- */
 .gt-list {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 .gt-r {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
-  min-height: 26px;
-  padding: 2px 5px;
+  min-height: 32px;
+  padding: 3px 6px;
   border-radius: var(--app-radius);
   transition: background var(--app-duration, 150ms) var(--app-ease, ease-out);
 }
@@ -239,16 +210,16 @@
   min-width: 0;
 }
 .gt-r__n {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 550;
-  line-height: 1.25;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .gt-r__s {
-  font-size: 10.5px;
-  line-height: 1.2;
+  font-size: 11.5px;
+  line-height: 1.3;
   color: var(--app-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -256,7 +227,7 @@
 }
 .gt-r__x {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--app-text-disabled);
   font-variant-numeric: tabular-nums;
 }
@@ -267,22 +238,22 @@
 /* ---- avatar + status dot ---- */
 .gt-av {
   position: relative;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   background: color-mix(in srgb, var(--app-primary) 18%, transparent);
   color: var(--app-primary-text, var(--app-primary));
 }
 .gt-av--sm {
-  width: 17px;
-  height: 17px;
-  font-size: 8px;
+  width: 19px;
+  height: 19px;
+  font-size: 8.5px;
 }
 /* wrapper when the avatar itself comes from the library (el-avatar) */
 .gt-avwrap {
@@ -311,7 +282,7 @@
   align-items: center;
 }
 .gt-stack > * {
-  margin-right: -7px;
+  margin-right: -8px;
   box-shadow: 0 0 0 1.5px var(--app-surface);
   border-radius: 999px;
 }
@@ -319,13 +290,13 @@
   margin-right: 0;
 }
 .gt-more {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 600;
   background: var(--app-surface-2);
   color: var(--app-text-muted);
@@ -334,22 +305,22 @@
 
 /* ---- inline meta bits ---- */
 .gt-unread {
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
   background: var(--app-danger);
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
 .gt-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   flex-shrink: 0;
   display: inline-block;
@@ -357,8 +328,8 @@
 .gt-pip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
+  gap: 5px;
+  font-size: 11.5px;
   color: var(--app-text-muted);
 }
 .gt-kv {
@@ -366,8 +337,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
-  padding: 1.5px 0;
+  font-size: 12px;
+  padding: 3px 0;
 }
 .gt-kv span:first-child {
   color: var(--app-text-muted);
@@ -377,14 +348,14 @@
   font-variant-numeric: tabular-nums;
 }
 .gt-price {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--app-primary-text, var(--app-primary));
   font-variant-numeric: tabular-nums;
 }
 .gt-price small {
-  margin-left: 5px;
-  font-size: 10px;
+  margin-left: 6px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--app-text-disabled);
   text-decoration: line-through;
@@ -392,10 +363,10 @@
 .gt-note {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 7px;
+  gap: 8px;
+  padding: 8px 10px;
   border-radius: var(--app-radius);
-  font-size: 11px;
+  font-size: 12px;
   background: var(--app-surface-2);
   border: 1px solid var(--app-border-subtle);
 }
@@ -413,20 +384,20 @@
 .gt-rail {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  padding: 4px 6px 4px 7px;
+  gap: 8px;
+  padding: 6px 9px 6px 10px;
   border-radius: var(--app-radius-sm);
   border-left: 3px solid var(--app-border-strong);
   background: var(--app-surface-2);
 }
 .gt-rail__t {
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--app-text);
 }
 .gt-rail__x {
   margin-left: auto;
-  font-size: 9.5px;
+  font-size: 10.5px;
   color: var(--app-text-disabled);
   flex-shrink: 0;
 }
@@ -447,20 +418,20 @@
 .gt-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 .gt-tabs {
   display: inline-flex;
-  gap: 2px;
-  padding: 2px;
+  gap: 3px;
+  padding: 3px;
   border-radius: var(--app-radius);
   background: var(--app-surface-2);
   border: 1px solid var(--app-border-subtle);
 }
 .gt-tabs button {
   font: inherit;
-  font-size: 11px;
-  padding: 2px 8px;
+  font-size: 12px;
+  padding: 3px 10px;
   border: none;
   border-radius: var(--app-radius-sm);
   background: none;
@@ -478,14 +449,14 @@
 .gt-pager {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 .gt-pager button {
   font: inherit;
-  font-size: 11px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 4px;
+  font-size: 12px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
   border-radius: var(--app-radius-sm);
   border: 1px solid var(--app-border);
   background: var(--app-surface);
@@ -508,8 +479,8 @@
 .gt-crumb {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 6px;
+  font-size: 12px;
   color: var(--app-text-muted);
   flex-wrap: wrap;
 }
@@ -524,16 +495,16 @@
 .gt-menu {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 .gt-menu button {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12.5px;
   text-align: left;
-  padding: 3px 7px;
+  padding: 6px 8px;
   border: none;
   border-radius: var(--app-radius-sm);
   background: none;
@@ -558,7 +529,7 @@
 .gt-steps {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -566,8 +537,8 @@
 .gt-steps li {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
+  gap: 5px;
+  font-size: 11.5px;
   color: var(--app-text-muted);
   flex: 1;
   min-width: 0;
@@ -585,15 +556,15 @@
   display: none;
 }
 .gt-steps i {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-style: normal;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   background: var(--app-surface-2);
   border: 1px solid var(--app-border);
@@ -616,7 +587,7 @@
 
 /* ---- progress / charts ---- */
 .gt-bar {
-  height: 5px;
+  height: 6px;
   border-radius: 999px;
   background: var(--app-surface-3);
   overflow: hidden;
@@ -634,8 +605,8 @@
 .gt-bars {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
-  height: 32px;
+  gap: 6px;
+  height: 40px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -652,7 +623,7 @@
 .gt-spark {
   display: block;
   width: 100%;
-  height: 28px;
+  height: 34px;
 }
 .gt-spark path.stroke {
   fill: none;
@@ -668,11 +639,11 @@
 .gt-ring {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 .gt-ring svg {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   transform: rotate(-90deg);
 }
@@ -688,27 +659,27 @@
   stroke-linecap: round;
 }
 .gt-ring__v {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 /* ---- KPI / stat ---- */
 .gt-kpi__l {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: var(--app-label-tracking, 0.05em);
   text-transform: var(--app-label-transform, none);
   color: var(--app-text-muted);
 }
 .gt-kpi__v {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 .gt-kpi__d {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
 }
 .gt-up {
@@ -720,8 +691,8 @@
 
 /* ---- commerce bits ---- */
 .gt-thumb {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: var(--app-radius-sm);
   display: inline-flex;
@@ -731,8 +702,8 @@
   background: var(--app-primary-grad, var(--app-primary));
 }
 .gt-thumb svg {
-  width: 14px;
-  height: 14px;
+  width: 17px;
+  height: 17px;
 }
 .gt-num {
   display: inline-flex;
@@ -744,9 +715,9 @@
 }
 .gt-num button {
   font: inherit;
-  font-size: 12px;
-  width: 20px;
-  height: 22px;
+  font-size: 13px;
+  width: 24px;
+  height: 28px;
   border: none;
   background: var(--app-surface-2);
   color: var(--app-text-muted);
@@ -758,17 +729,17 @@
   color: var(--app-primary-text, var(--app-primary));
 }
 .gt-num span {
-  min-width: 26px;
+  min-width: 32px;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .gt-coupon {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 7px;
+  gap: 10px;
+  padding: 8px 10px;
   border: 1px dashed color-mix(in srgb, var(--app-primary) 45%, var(--app-border));
   border-radius: var(--app-radius);
   background: var(--app-primary-softer, color-mix(in srgb, var(--app-primary) 6%, var(--app-surface)));
@@ -788,14 +759,14 @@
 .gt-chat {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
 }
 .gt-chat .gt-b {
   max-width: 88%;
-  padding: 4px 7px;
+  padding: 6px 10px;
   border-radius: var(--app-radius-lg);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.5;
   background: var(--app-surface-2);
   border: 1px solid var(--app-border-subtle);
 }
@@ -807,9 +778,9 @@
 }
 .gt-chat .gt-b small {
   display: block;
-  margin-top: 1px;
-  font-size: 8.5px;
-  line-height: 1.2;
+  margin-top: 2px;
+  font-size: 9.5px;
+  line-height: 1.25;
   opacity: 0.7;
 }
 
@@ -817,8 +788,8 @@
 .gt-toast {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  padding: 6px 8px;
+  gap: 9px;
+  padding: 9px 11px;
   border-radius: var(--app-radius);
   border: var(--app-border-width, 1px) var(--app-border-style, solid) var(--app-border);
   border-left: 3px solid var(--app-success);
@@ -826,44 +797,44 @@
   box-shadow: var(--app-shadow);
 }
 .gt-toast__i {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   color: var(--app-success);
 }
 .gt-toast__t {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .gt-toast__m {
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: var(--app-text-muted);
 }
 .gt-skel {
-  height: 9px;
+  height: 10px;
   border-radius: var(--app-radius-sm);
 }
 .gt-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 4px 6px 5px;
+  gap: 5px;
+  padding: 10px 8px;
   text-align: center;
 }
 .gt-empty svg {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   color: var(--app-text-disabled);
 }
 .gt-empty strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 .gt-empty span {
-  font-size: 10px;
-  line-height: 1.3;
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--app-text-muted);
 }
 .gt-typing {
@@ -900,123 +871,121 @@
 /* Element specifics: the library's own chrome needs a nudge to sit at tile
    scale (blocks.css loads after element-plus, so these win). */
 .el-gallery.wall .el-table {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .el-gallery.wall .el-table .cell {
-  padding: 0 6px;
+  padding: 0 5px;
   line-height: 1.5;
 }
 .el-gallery.wall .el-table td.el-table__cell,
 .el-gallery.wall .el-table th.el-table__cell {
-  padding: 3px 0;
+  padding: 5px 0;
 }
 .el-gallery.wall .el-tag {
-  height: 18px;
-  padding: 0 6px;
-  font-size: 10.5px;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 11.5px;
 }
 .el-gallery.wall .el-progress__text {
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 .el-gallery.wall .el-skeleton__item {
   border-radius: var(--app-radius-sm);
+  height: 10px;
 }
 .el-gallery.wall .el-empty {
-  padding: 6px 0;
+  padding: 10px 0;
 }
 .el-gallery.wall .el-empty__image {
-  width: 28px;
+  width: 32px;
 }
 .el-gallery.wall .el-empty__description {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 .el-gallery.wall .el-empty__description p {
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.45;
 }
 .el-gallery.wall .el-empty__bottom {
-  margin-top: 6px;
+  margin-top: 10px;
 }
 .el-gallery.wall .el-button--small {
-  padding: 4px 9px;
-  height: 22px;
+  padding: 5px 11px;
+  height: 24px;
 }
 .el-gallery.wall .el-button--small.is-link {
-  height: 18px;
+  height: 20px;
   padding: 0 2px;
 }
 .el-gallery.wall .el-radio,
 .el-gallery.wall .el-checkbox {
-  font-size: 11.5px;
-  height: 20px;
+  font-size: 12.5px;
+  height: 24px;
 }
 .el-gallery.wall .el-breadcrumb {
-  font-size: 11px;
+  font-size: 12px;
 }
 .el-gallery.wall .el-breadcrumb__separator {
-  margin: 0 5px;
+  margin: 0 6px;
 }
 .el-gallery.wall .el-form-item__label {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
-  padding-bottom: 2px;
+  padding-bottom: 3px;
 }
 .el-gallery.wall .el-form-item__error {
   position: static;
-  padding-top: 2px;
-  font-size: 10.5px;
+  padding-top: 3px;
+  font-size: 11.5px;
 }
 .el-gallery.wall .el-alert {
-  padding: 2px 6px;
+  padding: 5px 9px;
 }
 .el-gallery.wall .el-alert__title {
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.5;
 }
 .el-gallery.wall .el-alert__icon {
-  width: 12px;
-  height: 12px;
-  margin-right: 6px;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
 }
 .el-gallery.wall .el-alert .el-alert__close-btn {
-  font-size: 11px;
+  font-size: 12px;
 }
 .el-gallery.wall .el-step__head {
-  width: 18px;
-  height: 18px;
-  font-size: 10px;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
 }
 .el-gallery.wall .el-step__title {
-  padding: 0 4px;
-  font-size: 10.5px;
-  line-height: 18px;
+  padding: 0 5px;
+  font-size: 11.5px;
+  line-height: 20px;
 }
 .el-gallery.wall .el-step__line {
-  top: 9px;
+  top: 10px;
 }
 .el-gallery.wall .el-pager li,
 .el-gallery.wall .el-pagination.is-background .el-pager li {
-  min-width: 20px;
-  height: 20px;
-  line-height: 20px;
-  font-size: 11px;
+  min-width: 24px;
+  height: 24px;
+  line-height: 24px;
+  font-size: 12px;
 }
 .el-gallery.wall .el-pagination .btn-prev,
 .el-gallery.wall .el-pagination .btn-next {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 .el-gallery.wall .el-rate {
-  height: 18px;
+  height: 20px;
 }
 .el-gallery.wall .el-checkbox-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
+  gap: 6px 12px;
 }
 .el-gallery.wall .el-radio-group {
-  gap: 8px;
-}
-.el-gallery.wall .el-skeleton__item {
-  height: 9px;
+  gap: 10px;
 }
