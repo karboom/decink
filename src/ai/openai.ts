@@ -24,9 +24,14 @@ function joinUrl(base: string, path: string): string {
   return base.replace(/\/+$/, '') + '/' + path.replace(/^\/+/, '')
 }
 
+/** OpenAI-style multimodal part: text, or a data URL the model can look at. */
+export type ChatContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string; detail?: 'auto' | 'low' | 'high' } }
+
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
-  content: string
+  content: string | ChatContentPart[]
 }
 
 interface ChatOptions {
@@ -61,9 +66,9 @@ async function postChat(settings: AiSettings, messages: ChatMessage[], opts: Cha
 }
 
 /**
- * Call chat/completions. When `json` is requested we first try
- * response_format=json_object and fall back once if the server rejects it
- * (many local/proxy endpoints don't implement structured output).
+ * Call chat/completions once. Retry policy (e.g. dropping response_format for
+ * endpoints that don't implement it) belongs to the caller: ai/graph owns the
+ * conversation loops, remotePatch does its own single fallback.
  */
 export async function chatCompletion(
   settings: AiSettings,
@@ -71,15 +76,7 @@ export async function chatCompletion(
   opts: ChatOptions = {},
 ): Promise<string> {
   if (!isConfigured(settings)) throw new Error('端点未配置：请先在“设置”中填写 Base URL 与模型')
-  try {
-    return await postChat(settings, messages, opts)
-  } catch (err) {
-    if (opts.json) {
-      // Retry without structured output.
-      return await postChat(settings, messages, { ...opts, json: false })
-    }
-    throw err
-  }
+  return postChat(settings, messages, opts)
 }
 
 export interface ModelInfo {

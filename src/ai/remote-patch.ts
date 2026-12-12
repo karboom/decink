@@ -4,7 +4,7 @@ import { chatCompletion, extractJsonObject, type AiSettings, type ChatMessage } 
 /** The exact IR fields a model may emit, as prompt lines (manifest-driven). */
 export function controlLines(controls: ControlDescriptor[]): string[] {
   return controls.map((c) => {
-    if (c.kind === 'color') return `- ${c.key}: 十六进制颜色，如 #3b82f6`
+    if (c.kind === 'color') return `- ${c.key}: 颜色，默认用 hsl()，如 hsl(217 91% 60%)（也接受 hex / rgb()）`
     if (c.kind === 'range') {
       const def = typeof c.default === 'number' ? `默认 ${c.default}` : ''
       return `- ${c.key}: 数字，范围 ${c.min}~${c.max}${def ? `（${def}）` : ''}`
@@ -27,7 +27,7 @@ export function buildPatchSystemPrompt(controls: ControlDescriptor[]): string {
     '只包含需要修改的字段，键名必须使用下面的点路径（dotted path）：',
     ...lines,
     '',
-    '示例输出：{"colors":{"primary":"#8b5cf6"},"radius":{"base":16},"shadow":"sm"}',
+    '示例输出：{"colors":{"primary":"hsl(258 90% 66%)"},"radius":{"base":16},"shadow":"sm"}',
   ].join('\n')
 }
 
@@ -46,7 +46,10 @@ export async function remotePatch(
     { role: 'system', content: buildPatchSystemPrompt(controls) },
     { role: 'user', content: userText },
   ]
-  const raw = await chatCompletion(settings, messages, { json: true })
+  // Many local/proxy endpoints don't implement response_format=json_object.
+  const raw = await chatCompletion(settings, messages, { json: true }).catch(() =>
+    chatCompletion(settings, messages, { json: false }),
+  )
   const parsed = extractJsonObject(raw)
   if (!parsed || typeof parsed !== 'object') throw new Error('模型未返回 JSON 对象')
   const obj = parsed as Record<string, unknown>

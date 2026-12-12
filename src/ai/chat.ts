@@ -1,19 +1,19 @@
-// Conversation orchestration for the studio's AI chat.
+// Conversation contract for the studio's AI chat.
 //
-// One turn = one model call that may produce *both* kinds of output the product
-// needs (REQUIREMENTS §5.4 + §5.6):
+// One turn may produce *both* kinds of output the product needs
+// (REQUIREMENTS §5.4 + §5.6):
 //   · a sparse IR patch   → adjusted theme   (sanitized by ai/sanitize)
 //   · a static template   → generated page   (compiled by the sandbox)
-// Without an endpoint the same contract is served deterministically, so the chat
-// stays usable offline: nl-patch for themes, page-composer for pages.
+// The orchestration itself (routing, repair loops, offline fallback) lives in
+// ai/graph.ts, a LangGraph state machine; this module owns the types, the
+// prompt, and envelope normalisation.
 
 import type { ControlDescriptor } from '../adapter/types'
 import type { ThemeDoc } from '../core/ir'
 import { expandDotted } from '../core/path'
-import { chatCompletion, extractJsonObject, isConfigured, type AiSettings, type ChatMessage } from './openai'
+import { isConfigured, type AiSettings, type ChatMessage } from './openai'
 import { controlLines } from './remote-patch'
-import { nlToPatch } from './nl-patch'
-import { composePage, componentCheatSheet } from './page-composer'
+import { componentCheatSheet } from './page-composer'
 import { locale, t } from '../i18n'
 
 export type ChatIntent = 'theme' | 'page' | 'both' | 'none'
@@ -35,6 +35,12 @@ export interface ChatAction {
   unconfigured?: boolean
 }
 
+/** A reference image attached to a user turn (data URL, downscaled upstream). */
+export interface ChatImage {
+  url: string
+  name?: string
+}
+
 export interface ChatTurn {
   id: string
   role: 'user' | 'assistant'
@@ -42,6 +48,8 @@ export interface ChatTurn {
   at: number
   action?: ChatAction
   fixRound?: number
+  /** Only user turns: screenshots / design references sent with the message. */
+  images?: ChatImage[]
 }
 
 export interface ChatContext {
@@ -62,7 +70,7 @@ export interface AssistantResult {
   origin: 'endpoint' | 'rule'
 }
 
-const HISTORY_LIMIT = 12
+export const HISTORY_LIMIT = 12
 
 // ---------- prompt ----------
 
@@ -88,7 +96,7 @@ const LAYOUT_RULES = [
 export function buildChatSystemPrompt(ctx: ChatContext): string {
   const zh = locale.value === 'zh-CN'
   return [
-    `你是 theme-preview Studio 的 UI 设计助手。当前框架：${ctx.frameworkLabel}（${ctx.libraryVersion}）。`,
+    `你是 decink Studio 的 UI 设计助手。当前框架：${ctx.frameworkLabel}（${ctx.libraryVersion}）。`,
     `当前主题：${themeSummary(ctx.doc)}。`,
     ctx.page?.source.trim()
       ? `当前「自定义」页已有一版：标题《${ctx.page.title}》，约 ${ctx.page.source.length} 字符（可整体替换或微调）。`
@@ -109,13 +117,20 @@ export function buildChatSystemPrompt(ctx: ChatContext): string {
     `${ctx.frameworkLabel} 可用组件：`,
     componentCheatSheet(ctx.framework),
     '',
+    '用户可能附带截图或参考图（已随当前消息给出）：从中读取配色、布局、组件风格与页面类型；文字要求优先于图片。',
     '意图判断：用户描述界面/页面/区块（如“做一个订单列表页”）→ page；描述颜色/圆角/阴影/字号等主题 → theme；两者都要 → both；纯提问 → none（只给 reply，不要输出 patch/page）。',
     zh ? '请用中文回复 reply 字段。' : 'Write the reply field in English.',
   ].join('\n')
 }
 
-function toChatMessage(turn: ChatTurn): ChatMessage {
-  if (turn.role === 'user') return { role: 'user', content: turn.text }
+export function toChatMessage(turn: ChatTurn): ChatMessage {
+  if (turn.role === 'user') {
+    // History keeps a text marker instead of replaying the pixels: images are
+    // only sent on the turn that introduced them (cost + context budget).
+    const count = turn.images?.length ?? 0
+    if (!count) return { role: 'user', content: turn.text }
+    return { role: 'user', content: `${turn.text}${turn.text ? '\n\n' : ''}[参考图 ×${count}]` }
+  }
   const a = turn.action
   const state = a && a.kind !== 'none' ? `\n[上一轮已应用：intent=${a.kind}${a.pageTitle ? `, page=${a.pageTitle}` : ''}]` : ''
   return { role: 'assistant', content: `${turn.text}${state}` }
@@ -123,22 +138,7 @@ function toChatMessage(turn: ChatTurn): ChatMessage {
 
 // ---------- shared helpers ----------
 
-const PAGE_HINT =
-  /页面|页\b|界面|模板|生成一个|做一个|做个|搭一个|画一个|设计一?[个张]|加一?[个张]|板块|区块|page|screen|view\b|layout|template|generate|build|create|design/i
-const THEME_HINT =
-  /主色|配色|颜色|色号|圆角|阴影|字号|字体|行高|字距|字重|背景|边框|间距|过渡|动效|主题|暗色|令牌|token|color|colour|radius|round|shadow|font|typography|theme|spacing|contrast/i
-
-/** Which half of the product a request targets (used offline, and as a hint). */
-export function detectIntent(text: string): ChatIntent {
-  const page = PAGE_HINT.test(text)
-  const theme = THEME_HINT.test(text)
-  if (page && theme) return 'both'
-  if (page) return 'page'
-  if (theme) return 'theme'
-  return 'theme'
-}
-
-function normalizeEnvelope(obj: unknown, raw: string): AssistantResult {
+export function normalizeEnvelope(obj: unknown, raw: string): AssistantResult {
   if (!obj || typeof obj !== 'object') {
     return { intent: 'none', reply: raw.trim() || t('ai.chat.empty'), origin: 'endpoint' }
   }
@@ -195,27 +195,6 @@ function barePatch(o: Record<string, unknown>): Record<string, unknown> | undefi
   return expandDotted(Object.fromEntries(keys.map((k) => [k, o[k]])))
 }
 
-// ---------- offline reply text ----------
-
-function ruleReply(result: { intent: ChatIntent; applied?: string[]; blocks?: string[]; pageTitle?: string }): string {
-  if (result.intent === 'page') {
-    return t('ai.chat.rulePage', { title: result.pageTitle ?? '', blocks: (result.blocks ?? []).join(' · ') })
-  }
-  if (result.intent === 'both') {
-    return t('ai.chat.ruleBoth', {
-      theme: (result.applied ?? []).join(' · '),
-      title: result.pageTitle ?? '',
-      blocks: (result.blocks ?? []).join(' · '),
-    })
-  }
-  if (result.intent === 'theme') {
-    return (result.applied ?? []).length
-      ? t('ai.chat.ruleTheme', { keys: result.applied!.join(' · ') })
-      : t('ai.chat.ruleNone')
-  }
-  return t('ai.chat.ruleNone')
-}
-
 // ---------- entry point ----------
 
 /** No endpoint and no explicit opt-in: the chat must remind, not fabricate. */
@@ -236,50 +215,26 @@ export async function askAssistant(
   ctx: ChatContext,
   history: ChatTurn[],
   userText: string,
-  opts: { signal?: AbortSignal; autofixError?: string; allowOffline?: boolean } = {},
+  opts: {
+    signal?: AbortSignal
+    autofixError?: string
+    allowOffline?: boolean
+    /** Reference images for this turn (attached to the current user message). */
+    images?: ChatImage[]
+  } = {},
 ): Promise<AssistantResult> {
   if (!isConfigured(settings) && !opts.allowOffline) throw new UnconfiguredError()
 
-  if (isConfigured(settings)) {
-    const messages: ChatMessage[] = [
-      { role: 'system', content: buildChatSystemPrompt(ctx) },
-      ...history.slice(-HISTORY_LIMIT).map(toChatMessage),
-      {
-        role: 'user',
-        content: opts.autofixError
-          ? `${userText}\n\n${t('ai.chat.autofix')}\n${opts.autofixError}`
-          : userText,
-      },
-    ]
-    const raw = await chatCompletion(settings, messages, { json: true, signal: opts.signal })
-    let parsed: unknown
-    try {
-      parsed = extractJsonObject(raw)
-    } catch {
-      // Some models answer in prose; treat it as a plain reply with no action.
-      return { intent: 'none', reply: raw.trim(), origin: 'endpoint' }
-    }
-    return normalizeEnvelope(parsed, raw)
-  }
-
-  // ---- explicit offline demo fallback (opt-in only) ----
-  const intent = detectIntent(userText)
-  const out: AssistantResult = { intent, reply: '', origin: 'rule' }
-  const applied: string[] = []
-
-  if (intent === 'theme' || intent === 'both') {
-    const { patch, explanation } = nlToPatch(userText)
-    out.patch = patch
-    applied.push(...explanation.filter((e) => !e.includes('未识别')))
-  }
-
-  if (intent === 'page' || intent === 'both') {
-    const page = composePage(ctx.framework, userText)
-    out.page = { title: page.title, template: page.template, blocks: page.blocks }
-    out.reply = ruleReply({ intent, pageTitle: page.title, blocks: page.blocks, applied })
-    return out
-  }
-
-  out.reply = ruleReply({ intent, applied })
-  return out
+  // Loaded on demand so LangGraph stays out of the initial host bundle.
+  const { runAssistant } = await import('./graph')
+  return runAssistant({
+    settings,
+    ctx,
+    history,
+    text: userText,
+    mode: isConfigured(settings) ? 'endpoint' : 'offline',
+    autofixError: opts.autofixError ?? null,
+    signal: opts.signal ?? null,
+    images: opts.images ?? [],
+  })
 }

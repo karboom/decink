@@ -3,16 +3,16 @@
 // downstream are identical to what a real model's output would pass through.
 
 const COLOR_WORDS: Array<[RegExp, string]> = [
-  [/蓝色|蓝|blue/i, '#3b82f6'],
-  [/红色|红|red/i, '#ef4444'],
-  [/绿色|绿|green/i, '#22c55e'],
-  [/紫色|紫|violet|purple/i, '#8b5cf6'],
-  [/橙色|橙|orange/i, '#f97316'],
-  [/粉色|粉|pink/i, '#ec4899'],
-  [/青色|青|cyan|teal/i, '#06b6d4'],
-  [/黄色|黄|amber|yellow/i, '#f59e0b'],
-  [/黑色|黑|black/i, '#111827'],
-  [/灰色|灰|gray|grey/i, '#64748b'],
+  [/蓝色|蓝|blue/i, 'hsl(217 91% 60%)'],
+  [/红色|红|red/i, 'hsl(0 84% 60%)'],
+  [/绿色|绿|green/i, 'hsl(142 71% 45%)'],
+  [/紫色|紫|violet|purple/i, 'hsl(258 90% 66%)'],
+  [/橙色|橙|orange/i, 'hsl(25 95% 53%)'],
+  [/粉色|粉|pink/i, 'hsl(330 81% 60%)'],
+  [/青色|青|cyan|teal/i, 'hsl(189 94% 43%)'],
+  [/黄色|黄|amber|yellow/i, 'hsl(38 92% 50%)'],
+  [/黑色|黑|black/i, 'hsl(221 39% 11%)'],
+  [/灰色|灰|gray|grey/i, 'hsl(215 16% 47%)'],
 ]
 
 export interface NlResult {

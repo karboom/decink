@@ -8,8 +8,11 @@
 // page keeps following the theme live (D7).
 
 import { locale } from '../i18n'
+import { getKit } from './kits'
+import type { Tone } from './kits/types'
 
-export type ComposerFramework = 'nuxtui' | 'element'
+/** Any registered adapter id; unknown ids fall back to the Nuxt UI kit. */
+export type ComposerFramework = string
 
 export interface ComposedPage {
   title: string
@@ -27,49 +30,28 @@ interface Ctx {
 const s = (zh: string, en: string) => (locale.value === 'en-US' ? en : zh)
 
 // ---------- component helpers ------------------------------------------------
+//
+// Each helper delegates to the active framework's kit (src/ai/kits/<id>.ts).
+// Blocks below only talk in intent, so a new framework only adds a kit.
 
 function btn(fw: ComposerFramework, label: string, kind: 'primary' | 'default' | 'ghost' = 'default'): string {
-  if (fw === 'element') {
-    if (kind === 'primary') return `<el-button type="primary">${label}</el-button>`
-    if (kind === 'ghost') return `<el-button text>${label}</el-button>`
-    return `<el-button>${label}</el-button>`
-  }
-  if (kind === 'primary') return `<UButton color="primary">${label}</UButton>`
-  if (kind === 'ghost') return `<UButton color="neutral" variant="ghost">${label}</UButton>`
-  return `<UButton color="neutral" variant="outline">${label}</UButton>`
+  return getKit(fw).button(label, kind)
 }
 
-type Tone = 'primary' | 'success' | 'warning' | 'danger' | 'muted'
-
 function tag(fw: ComposerFramework, label: string, tone: Tone = 'primary'): string {
-  if (fw === 'element') {
-    const type = tone === 'muted' ? 'info' : tone === 'primary' ? 'primary' : tone
-    return `<el-tag type="${type}" size="small" effect="light">${label}</el-tag>`
-  }
-  const color = tone === 'muted' ? 'neutral' : tone
-  return `<UBadge color="${color}" variant="subtle" size="sm">${label}</UBadge>`
+  return getKit(fw).tag(label, tone)
 }
 
 function field(fw: ComposerFramework, label: string, control: string): string {
-  if (fw === 'element') return `<el-form-item label="${label}">${control}</el-form-item>`
-  return `<UFormField label="${label}">${control}</UFormField>`
+  return getKit(fw).field(label, control)
 }
 
 function input(fw: ComposerFramework, placeholder: string): string {
-  return fw === 'element'
-    ? `<el-input placeholder="${placeholder}" />`
-    : `<UInput placeholder="${placeholder}" style="width:100%" />`
+  return getKit(fw).input(placeholder)
 }
 
 function select(fw: ComposerFramework, items: string[]): string {
-  const list = items.slice(0, 4).map((i) => `'${i.replace(/'/g, '')}'`).join(', ')
-  if (fw === 'element') {
-    return `<el-select placeholder="${items[0]}" style="width:160px">${items
-      .slice(0, 3)
-      .map((i) => `<el-option label="${i}" value="${i}" />`)
-      .join('')}</el-select>`
-  }
-  return `<USelect :items="[${list}]" placeholder="${items[0]}" />`
+  return getKit(fw).select(items)
 }
 
 // ---------- blocks -----------------------------------------------------------
@@ -134,93 +116,41 @@ const filterBar: Block = ({ fw }) => ({
 
 const dataTable: Block = ({ fw }) => ({
   label: s('数据表格', 'Data table'),
-  html:
-    fw === 'element'
-      ? `<section class="pp-card" style="padding:0;overflow:hidden;margin-bottom:16px">
-      <el-table :data="[
-        { name: '${s('星辰科技', 'Stellar Tech')}', plan: '${s('专业版', 'Pro')}', amount: '¥12,800', status: '${s('进行中', 'Active')}', ok: true },
-        { name: '${s('云图设计', 'CloudForm')}', plan: '${s('基础版', 'Basic')}', amount: '¥3,200', status: '${s('待付款', 'Unpaid')}', ok: false },
-        { name: '${s('蓝湖传媒', 'BlueLake')}', plan: '${s('企业版', 'Enterprise')}', amount: '¥48,000', status: '${s('已完成', 'Done')}', ok: true },
-        { name: '${s('方舟物流', 'Ark Logistics')}', plan: '${s('专业版', 'Pro')}', amount: '¥9,600', status: '${s('已取消', 'Cancelled')}', ok: false }
-      ]" style="width:100%">
-        <el-table-column prop="name" label="${s('客户', 'Customer')}" min-width="160" />
-        <el-table-column prop="plan" label="${s('套餐', 'Plan')}" width="120" />
-        <el-table-column prop="amount" label="${s('金额', 'Amount')}" width="120" />
-        <el-table-column label="${s('状态', 'Status')}" width="120">
-          <template #default="{ row }">
-            <el-tag :type="row.ok ? 'success' : 'info'" size="small" effect="light">{{ row.status }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="${s('操作', 'Actions')}" width="140">
-          <template #default>
-            <el-button text size="small">${s('查看', 'View')}</el-button>
-            <el-button text size="small">${s('编辑', 'Edit')}</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div class="pp-row pp-between" style="padding:12px 14px">
-        <span class="pp-sub">${s('共 42 条', '42 rows')}</span>
-        <el-pagination layout="prev, pager, next" :total="42" :page-size="10" />
-      </div>
-    </section>`
-      : `<section class="pp-card" style="padding:0;overflow:hidden;margin-bottom:16px">
-      <table class="pp-table">
-        <thead>
-          <tr>
-            <th>${s('客户', 'Customer')}</th><th>${s('套餐', 'Plan')}</th><th>${s('金额', 'Amount')}</th><th>${s('状态', 'Status')}</th><th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in [
-            { name: '${s('星辰科技', 'Stellar Tech')}', plan: '${s('专业版', 'Pro')}', amount: '¥12,800', status: '${s('进行中', 'Active')}', ok: true },
-            { name: '${s('云图设计', 'CloudForm')}', plan: '${s('基础版', 'Basic')}', amount: '¥3,200', status: '${s('待付款', 'Unpaid')}', ok: false },
-            { name: '${s('蓝湖传媒', 'BlueLake')}', plan: '${s('企业版', 'Enterprise')}', amount: '¥48,000', status: '${s('已完成', 'Done')}', ok: true },
-            { name: '${s('方舟物流', 'Ark Logistics')}', plan: '${s('专业版', 'Pro')}', amount: '¥9,600', status: '${s('已取消', 'Cancelled')}', ok: false }
-          ]" :key="r.name">
-            <td><div class="pp-cell-name"><span class="pp-avatar">{{ r.name.slice(0, 1) }}</span>{{ r.name }}</div></td>
-            <td>{{ r.plan }}</td>
-            <td>{{ r.amount }}</td>
-            <td><span class="pp-badge" :class="r.ok ? 'pp-badge--success' : 'pp-badge--muted'">{{ r.status }}</span></td>
-            <td style="text-align:right">${btn(fw, s('查看', 'View'), 'ghost')}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="pp-row pp-between" style="padding:12px 14px">
-        <span class="pp-sub">${s('共 42 条', '42 rows')}</span>
-        <div class="pp-row">${btn(fw, s('上一页', 'Prev'), 'ghost')}${btn(fw, s('下一页', 'Next'), 'ghost')}</div>
-      </div>
-    </section>`,
+  html: getKit(fw).table({
+    headers: {
+      customer: s('客户', 'Customer'),
+      plan: s('套餐', 'Plan'),
+      amount: s('金额', 'Amount'),
+      status: s('状态', 'Status'),
+      actions: s('操作', 'Actions'),
+    },
+    rows: [
+      { name: s('星辰科技', 'Stellar Tech'), plan: s('专业版', 'Pro'), amount: '¥12,800', status: s('进行中', 'Active'), ok: true },
+      { name: s('云图设计', 'CloudForm'), plan: s('基础版', 'Basic'), amount: '¥3,200', status: s('待付款', 'Unpaid'), ok: false },
+      { name: s('蓝湖传媒', 'BlueLake'), plan: s('企业版', 'Enterprise'), amount: '¥48,000', status: s('已完成', 'Done'), ok: true },
+      { name: s('方舟物流', 'Ark Logistics'), plan: s('专业版', 'Pro'), amount: '¥9,600', status: s('已取消', 'Cancelled'), ok: false },
+    ],
+    count: s('共 42 条', '42 rows'),
+    view: s('查看', 'View'),
+    edit: s('编辑', 'Edit'),
+    prev: s('上一页', 'Prev'),
+    next: s('下一页', 'Next'),
+  }),
 })
 
 const formCard: Block = ({ fw }) => ({
   label: s('表单', 'Form'),
-  html: `<section class="pp-card" style="margin-bottom:16px">
-      <div class="pp-h2" style="margin-bottom:14px">${s('基本信息', 'Details')}</div>
-      ${
-        fw === 'element'
-          ? `<el-form label-position="top">
-        <div class="pp-grid pp-grid--2">
-          ${field(fw, s('客户名称', 'Customer'), input(fw, s('请输入客户名称', 'Customer name')))}
-          ${field(fw, s('负责人', 'Owner'), select(fw, ['Alice', 'Bob', 'Carol']))}
-          ${field(fw, s('金额', 'Amount'), input(fw, '0.00'))}
-          ${field(fw, s('周期', 'Period'), select(fw, [s('按月', 'Monthly'), s('按年', 'Yearly')]))}
-        </div>
-        ${field(fw, s('备注', 'Notes'), `<el-input type="textarea" :rows="3" placeholder="${s('补充说明…', 'Add notes…')}" />`)}
-        <div class="pp-row">${btn(fw, s('提交', 'Submit'), 'primary')}${btn(fw, s('取消', 'Cancel'))}</div>
-      </el-form>`
-          : `<div class="pp-stack" style="gap:14px">
-
-        <div class="pp-grid pp-grid--2">
-          ${field(fw, s('客户名称', 'Customer'), input(fw, s('请输入客户名称', 'Customer name')))}
-          ${field(fw, s('负责人', 'Owner'), select(fw, ['Alice', 'Bob', 'Carol']))}
-          ${field(fw, s('金额', 'Amount'), input(fw, '0.00'))}
-          ${field(fw, s('周期', 'Period'), select(fw, [s('按月', 'Monthly'), s('按年', 'Yearly')]))}
-        </div>
-        ${field(fw, s('备注', 'Notes'), `<UTextarea :rows="3" placeholder="${s('补充说明…', 'Add notes…')}" style="width:100%" />`)}
-        <div class="pp-row">${btn(fw, s('提交', 'Submit'), 'primary')}${btn(fw, s('取消', 'Cancel'))}</div>
-      </div>`
-      }
-    </section>`,
+  html: getKit(fw).form({
+    title: s('基本信息', 'Details'),
+    fields: [
+      field(fw, s('客户名称', 'Customer'), input(fw, s('请输入客户名称', 'Customer name'))),
+      field(fw, s('负责人', 'Owner'), select(fw, ['Alice', 'Bob', 'Carol'])),
+      field(fw, s('金额', 'Amount'), input(fw, '0.00')),
+      field(fw, s('周期', 'Period'), select(fw, [s('按月', 'Monthly'), s('按年', 'Yearly')])),
+    ].join('\n'),
+    note: field(fw, s('备注', 'Notes'), getKit(fw).textarea(s('补充说明…', 'Add notes…'))),
+    actions: `${btn(fw, s('提交', 'Submit'), 'primary')}${btn(fw, s('取消', 'Cancel'))}`,
+  }),
 })
 
 const cardGrid: Block = ({ fw }) => ({
@@ -243,33 +173,15 @@ const cardGrid: Block = ({ fw }) => ({
 
 const timelineCard: Block = ({ fw }) => ({
   label: s('流程时间线', 'Timeline'),
-  html: `<section class="pp-card" style="margin-bottom:16px">
-      <div class="pp-h2" style="margin-bottom:14px">${s('审批进度', 'Progress')}</div>
-      ${
-        fw === 'element'
-          ? `<el-steps :active="2" finish-status="success" align-center>
-        <el-step title="${s('提交申请', 'Submitted')}" description="${s('03-12 10:24', 'Mar 12, 10:24')}" />
-        <el-step title="${s('主管审批', 'Manager')}" description="${s('已通过', 'Approved')}" />
-        <el-step title="${s('财务复核', 'Finance')}" description="${s('处理中', 'In review')}" />
-        <el-step title="${s('归档', 'Archive')}" description="${s('待处理', 'Pending')}" />
-      </el-steps>`
-          : `<div class="pp-stack" style="gap:0">
-        <div v-for="(st, i) in [
-          { t: '${s('提交申请', 'Submitted')}', d: '${s('03-12 10:24 · 张三', 'Mar 12, 10:24 · Ann')}', done: true },
-          { t: '${s('主管审批', 'Manager')}', d: '${s('已通过 · 李四', 'Approved · Bob')}', done: true },
-          { t: '${s('财务复核', 'Finance')}', d: '${s('处理中', 'In review')}', done: false }
-        ]" :key="st.t" class="pp-row" style="align-items:flex-start;gap:12px;padding:10px 0" :style="{ borderBottom: i < 2 ? '1px solid var(--app-border)' : 'none' }">
-          <span class="pp-avatar" :style="{ background: st.done ? 'var(--app-primary)' : 'var(--app-primary-soft)', color: st.done ? 'var(--app-on-primary)' : 'var(--app-primary)' }">
-            {{ st.done ? '✓' : (i + 1) }}
-          </span>
-          <div>
-            <div style="font-weight:600">{{ st.t }}</div>
-            <div class="pp-sub">{{ st.d }}</div>
-          </div>
-        </div>
-      </div>`
-      }
-    </section>`,
+  html: getKit(fw).steps({
+    title: s('审批进度', 'Progress'),
+    items: [
+      { title: s('提交申请', 'Submitted'), desc: s('03-12 10:24 · 张三', 'Mar 12, 10:24 · Ann'), done: true },
+      { title: s('主管审批', 'Manager'), desc: s('已通过 · 李四', 'Approved · Bob'), done: true },
+      { title: s('财务复核', 'Finance'), desc: s('处理中', 'In review'), done: false },
+      { title: s('归档', 'Archive'), desc: s('待处理', 'Pending'), done: false },
+    ],
+  }),
 })
 
 const chatThread: Block = ({ fw }) => ({
@@ -483,7 +395,7 @@ function pickBlueprint(text: string): Blueprint {
 
 /** Compose a page template for the active framework. */
 export function composePage(framework: ComposerFramework | string, request: string): ComposedPage {
-  const fw: ComposerFramework = framework === 'element' ? 'element' : 'nuxtui'
+  const fw: ComposerFramework = framework || 'nuxtui'
   const text = request.trim()
   const bp = pickBlueprint(text)
 
@@ -522,17 +434,5 @@ export function composePage(framework: ComposerFramework | string, request: stri
 
 /** Component cheat-sheet injected into the endpoint prompt. */
 export function componentCheatSheet(framework: ComposerFramework | string): string {
-  if (framework === 'element') {
-    return [
-      'el-button(type|size|text|link), el-input(type|rows|placeholder), el-select + el-option,',
-      'el-table(:data) + el-table-column(prop|label|width) 内可用 <template #default="{ row }">,',
-      'el-tag(type|effect), el-card, el-avatar, el-alert, el-form(label-position) + el-form-item(label),',
-      'el-steps(:active) + el-step(title|description), el-pagination(:total|layout), el-switch, el-checkbox, el-radio-group, el-date-picker, el-progress, el-descriptions + el-descriptions-item.',
-    ].join('\n')
-  }
-  return [
-    'UButton(color|variant|size|block|trailing-icon), UInput(placeholder|icon), UTextarea, USelect(:items), UCheckbox, USwitch,',
-    'UCard, UBadge(color|variant), UAvatar(text|size), UAlert(title|description), UFormField(label), UProgress(:value),',
-    'USeparator, UAccordion(:items), UTimeline? 不存在时用 .pp-avatar 列表代替；表格用 <table class="pp-table">（UTable 需 TanStack 配置，禁用）。',
-  ].join('\n')
+  return getKit(framework).cheatSheet
 }

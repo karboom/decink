@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { getAdapter } from '../../adapter'
 import { sanitizePatch } from '../../ai/sanitize'
-import { askAssistant, isUnconfigured, type ChatAction, type ChatContext, type ChatTurn } from '../../ai/chat'
+import { askAssistant, isUnconfigured, type ChatAction, type ChatContext, type ChatImage, type ChatTurn } from '../../ai/chat'
 import { isConfigured } from '../../ai/openai'
 import { CUSTOM_ID } from '../../preview/presets/meta'
 import { aiSettings } from '../ai-settings'
@@ -39,6 +39,103 @@ const running = ref(false)
 const expanded = ref<Record<string, boolean>>({})
 const streamEl = ref<HTMLElement | null>(null)
 let controller: AbortController | null = null
+
+// ---------- reference images ----------
+//
+// Images are downscaled in the host before they touch the chat store or the
+// endpoint: vision tokens and localStorage both have hard limits, and a chat
+// transcript is persisted as JSON.
+const MAX_IMAGES = 4
+const MAX_IMAGE_EDGE = 1024
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024
+const IMAGE_TYPES = /^image\/(png|jpe?g|webp)$/i
+
+const images = ref<ChatImage[]>([])
+const imageError = ref('')
+const dropping = ref(false)
+const fileInput = ref<HTMLInputElement | null>(null)
+
+const canAddImage = computed(() => online.value && !running.value && images.value.length < MAX_IMAGES)
+
+function pickImages() {
+  if (!canAddImage.value) return
+  imageError.value = ''
+  fileInput.value?.click()
+}
+
+function removeImage(index: number) {
+  images.value = images.value.filter((_, i) => i !== index)
+}
+
+/** Decode → fit inside MAX_IMAGE_EDGE → JPEG data URL (keeps the store small). */
+async function downscale(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  try {
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height))
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('canvas unavailable')
+    // Transparent PNGs get a white backdrop so JPEG doesn't turn them black.
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, width, height)
+    ctx.drawImage(bitmap, 0, 0, width, height)
+    return canvas.toDataURL('image/jpeg', 0.85)
+  } finally {
+    bitmap.close()
+  }
+}
+
+async function addFiles(files: File[] | FileList | null | undefined) {
+  const list = Array.from(files ?? [])
+  if (!list.length) return
+  if (!online.value) {
+    imageError.value = t('ai.chat.attachOffline')
+    return
+  }
+  imageError.value = ''
+  for (const file of list) {
+    if (images.value.length >= MAX_IMAGES) {
+      imageError.value = t('ai.chat.imageLimit', { n: MAX_IMAGES })
+      break
+    }
+    if (!IMAGE_TYPES.test(file.type)) {
+      imageError.value = t('ai.chat.imageType')
+      continue
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      imageError.value = t('ai.chat.imageTooLarge', { n: 8 })
+      continue
+    }
+    try {
+      const url = await downscale(file)
+      images.value = [...images.value, { url, name: file.name }]
+    } catch {
+      imageError.value = t('ai.chat.imageFailed')
+    }
+  }
+}
+
+function onFileChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  void addFiles(input.files)
+  input.value = ''
+}
+
+function onPaste(e: ClipboardEvent) {
+  const files = Array.from(e.clipboardData?.files ?? []).filter((f) => IMAGE_TYPES.test(f.type))
+  if (!files.length) return
+  e.preventDefault()
+  void addFiles(files)
+}
+
+function onDrop(e: DragEvent) {
+  dropping.value = false
+  void addFiles(e.dataTransfer?.files)
+}
 
 const SUGGESTIONS = ['ai.chat.sug1', 'ai.chat.sug2', 'ai.chat.sug3', 'ai.chat.sug4']
 
@@ -116,10 +213,25 @@ function applyResult(res: Awaited<ReturnType<typeof askAssistant>>, snapshotId: 
 
 async function send(preset?: string) {
   const text = (preset ?? draft.value).trim()
-  if (!text || running.value || !state.framework) return
+  const attached = images.value
+  if ((!text && !attached.length) || running.value || !state.framework) return
+  if (attached.length && !online.value) {
+    imageError.value = t('ai.chat.attachOffline')
+    return
+  }
 
-  appendChat({ id: uid('u'), role: 'user', text, at: Date.now() })
+  // Image-only turns are valid; the model still needs an instruction line.
+  const prompt = text || t('ai.chat.imagePrompt')
+  appendChat({
+    id: uid('u'),
+    role: 'user',
+    text: prompt,
+    at: Date.now(),
+    images: attached.length ? attached : undefined,
+  })
   draft.value = ''
+  images.value = []
+  imageError.value = ''
 
   // Unconfigured: remind the user, and offer both ways out. Never mock a result.
   if (!canRun.value) {
@@ -143,9 +255,10 @@ async function send(preset?: string) {
 
   controller = new AbortController()
   try {
-    const res = await askAssistant(aiSettings, context(), history, text, {
+    const res = await askAssistant(aiSettings, context(), history, prompt, {
       signal: controller.signal,
       allowOffline: rulesOn.value,
+      images: attached,
     })
     const action = applyResult(res, snapshotId)
     updateChat(replyId, { text: res.reply || t('ai.chat.applied'), action, at: Date.now() })
@@ -201,6 +314,7 @@ async function autoFix(index: number, message: string) {
   try {
     const res = await askAssistant(aiSettings, context(), turns.value.slice(0, index), prompt?.text ?? '', {
       autofixError: message,
+      images: prompt?.images,
     })
     const action = applyResult(res, owner.action?.snapshotId ?? takeSnapshot())
     updateChat(owner.id, { text: res.reply || t('ai.chat.applied'), action, at: Date.now() })
@@ -309,6 +423,9 @@ onBeforeUnmount(() => controller?.abort())
 
       <div v-for="m in turns" :key="m.id" class="msg" :class="m.role === 'user' ? 'msg--user' : 'msg--bot'">
         <div class="msg__bubble">
+          <div v-if="m.images?.length" class="msg__images">
+            <img v-for="(img, i) in m.images" :key="i" :src="img.url" :alt="img.name || ''" />
+          </div>
           <span class="msg__text">{{ m.text }}</span>
 
           <div v-if="m.role === 'assistant' && !m.text && running && m.id === lastId" class="msg__dots" :aria-label="t('ai.chat.thinking')">
@@ -379,21 +496,65 @@ onBeforeUnmount(() => controller?.abort())
       </div>
     </div>
 
-    <div class="chat__composer">
+    <div
+      class="chat__composer"
+      :class="{ 'chat__composer--drop': dropping }"
+      @dragover.prevent="dropping = true"
+      @dragenter.prevent="dropping = true"
+      @dragleave.self="dropping = false"
+      @drop.prevent="onDrop"
+    >
+      <div v-if="images.length" class="chat__thumbs">
+        <figure v-for="(img, i) in images" :key="i" class="chat__thumb">
+          <img :src="img.url" :alt="img.name || ''" />
+          <button
+            type="button"
+            class="chat__thumb-x"
+            :title="t('ai.chat.removeImage')"
+            :aria-label="t('ai.chat.removeImage')"
+            @click="removeImage(i)"
+          >
+            <Icon name="close" :size="11" />
+          </button>
+        </figure>
+      </div>
+
       <textarea
         v-model="draft"
         class="ai__input chat__input"
         rows="2"
         :placeholder="t('ai.chat.placeholder')"
         @keydown.enter.exact.prevent="send()"
+        @paste="onPaste"
       />
+
+      <p v-if="imageError" class="chat__image-err">{{ imageError }}</p>
+
       <div class="chat__row">
         <span class="chat__meta">
           {{ tPreset(state.preset, state.preset) }} · {{ adapter.capabilities.label }}
         </span>
         <div class="chat__btns">
+          <button
+            type="button"
+            class="icon-btn icon-btn--sm"
+            :title="online ? t('ai.chat.attach') : t('ai.chat.attachOffline')"
+            :aria-label="t('ai.chat.attach')"
+            :disabled="!canAddImage"
+            @click="pickImages"
+          >
+            <Icon name="image" :size="15" />
+          </button>
+          <input
+            ref="fileInput"
+            class="chat__file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            @change="onFileChange"
+          />
           <button v-if="running" class="mini-btn" @click="stop">{{ t('ai.chat.stop') }}</button>
-          <button class="primary-btn" :disabled="!draft.trim() || running" @click="send()">
+          <button class="primary-btn" :disabled="(!draft.trim() && !images.length) || running" @click="send()">
             <Icon name="send" :size="13" />
             {{ running ? t('ai.generating') : t('ai.chat.send') }}
           </button>

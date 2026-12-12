@@ -1,7 +1,7 @@
 import type { ThemeDoc } from '../core/ir'
 import type { ControlDescriptor } from '../adapter/types'
 import { getPath, setPath } from '../core/path'
-import { ensureContrast, parseHex } from '../core/contrast'
+import { ensureContrast, parseColor, toHsl } from '../core/contrast'
 import { validateThemeDoc } from '../core/schema'
 
 export interface SanitizeResult {
@@ -9,6 +9,11 @@ export interface SanitizeResult {
   rejected: string[]
   clamped: string[]
   adjusted: string[]
+}
+
+/** Store every color in the IR's hsl() notation, whatever the model sent. */
+function asHsl(value: string): string {
+  return toHsl(value) ?? value
 }
 
 function clamp(n: number, min?: number, max?: number): number {
@@ -38,11 +43,11 @@ export function sanitizePatch(raw: unknown, controls: ControlDescriptor[]): Sani
     if (rawVal === undefined) continue
 
     if (control.kind === 'color') {
-      if (typeof rawVal !== 'string' || !parseHex(rawVal)) {
+      if (typeof rawVal !== 'string' || !parseColor(rawVal)) {
         rejected.push(`${control.key}: invalid color`)
         continue
       }
-      doc = setPath(doc as unknown as Record<string, unknown>, control.key, rawVal) as unknown as ThemeDoc
+      doc = setPath(doc as unknown as Record<string, unknown>, control.key, asHsl(rawVal)) as unknown as ThemeDoc
     } else if (control.kind === 'range') {
       if (typeof rawVal !== 'number' || Number.isNaN(rawVal)) {
         rejected.push(`${control.key}: not a number`)
@@ -76,10 +81,10 @@ export function sanitizePatch(raw: unknown, controls: ControlDescriptor[]): Sani
   // Contrast guardrail: brand colors must stay visible on the actual page
   // surface, and body text must be readable on it.
   const surface = doc.surface ?? {}
-  const bg = surface.base ?? '#ffffff'
+  const bg = surface.base ?? 'hsl(0 0% 100%)'
   const colors = (doc.colors ?? {}) as Record<string, string>
   for (const [role, val] of Object.entries(colors)) {
-    const fixed = ensureContrast(val, bg, 3)
+    const fixed = asHsl(ensureContrast(val, bg, 3))
     if (fixed !== val) {
       adjusted.push(`colors.${role}: ${val} -> ${fixed} (contrast)`)
       colors[role] = fixed
@@ -88,7 +93,7 @@ export function sanitizePatch(raw: unknown, controls: ControlDescriptor[]): Sani
   if (Object.keys(colors).length) doc.colors = colors as ThemeDoc['colors']
 
   if (surface.base && surface.text) {
-    const fixed = ensureContrast(surface.text, surface.base, 4.5)
+    const fixed = asHsl(ensureContrast(surface.text, surface.base, 4.5))
     if (fixed !== surface.text) {
       adjusted.push(`surface.text: ${surface.text} -> ${fixed} (contrast)`)
       doc.surface = { ...surface, text: fixed }
@@ -101,7 +106,7 @@ export function sanitizePatch(raw: unknown, controls: ControlDescriptor[]): Sani
     for (const stop of ['from', 'to'] as const) {
       const val = gradient[stop]
       if (!val) continue
-      const fixed = ensureContrast(val, bg, 3)
+      const fixed = asHsl(ensureContrast(val, bg, 3))
       if (fixed !== val) {
         adjusted.push(`gradient.${stop}: ${val} -> ${fixed} (contrast)`)
         gradient[stop] = fixed
