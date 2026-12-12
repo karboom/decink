@@ -3,10 +3,12 @@ import { computed, reactive } from 'vue'
 import { getAdapter } from '../../adapter'
 import type { ControlDescriptor } from '../../adapter/types'
 import { getPath } from '../../core/path'
+import { formatHsl, parseColor, toHex } from '../../core/contrast'
 import { state, setControl, resetDoc, applyPreset } from '../store'
 import { THEME_PRESETS, type ThemePreset } from '../themePresets'
 import { t, tControl, tGroup, tTheme, tThemeMood } from '../../i18n'
 import Icon from './Icon.vue'
+import SelectMenu from './SelectMenu.vue'
 
 const adapter = computed(() => getAdapter(state.framework))
 const controls = computed(() => adapter.value.capabilities.controls)
@@ -41,6 +43,17 @@ function toggle(g: string) {
 function fieldValue(c: ControlDescriptor): unknown {
   const v = getPath(state.doc as unknown as Record<string, unknown>, c.key)
   return v === undefined ? c.default : v
+}
+
+/* The doc speaks hsl(); `<input type="color">` only speaks hex, so the swatch is
+   converted for the picker and the picked value is converted back on input. */
+function swatch(c: ControlDescriptor): string {
+  const rgb = parseColor(String(fieldValue(c)))
+  return rgb ? toHex(rgb) : '#000000'
+}
+function onColorInput(c: ControlDescriptor, event: Event) {
+  const rgb = parseColor((event.target as HTMLInputElement).value)
+  if (rgb) setControl(c.key, formatHsl(rgb))
 }
 
 function supportTag(control: ControlDescriptor): string {
@@ -120,8 +133,8 @@ function applyThemePreset(p: ThemePreset) {
           <div v-if="c.kind === 'color'" class="control-row">
             <input
               type="color"
-              :value="String(fieldValue(c))"
-              @input="setControl(c.key, ($event.target as HTMLInputElement).value)"
+              :value="swatch(c)"
+              @input="onColorInput(c, $event)"
             />
             <code>{{ fieldValue(c) }}</code>
           </div>
@@ -137,12 +150,12 @@ function applyThemePreset(p: ThemePreset) {
           </div>
 
           <div v-else-if="c.kind === 'select'" class="control-row">
-            <select
-              :value="fieldValue(c) as string"
-              @change="setControl(c.key, ($event.target as HTMLSelectElement).value)"
-            >
-              <option v-for="o in c.options" :key="String(o.value)" :value="o.value">{{ o.label }}</option>
-            </select>
+            <SelectMenu
+              :model-value="fieldValue(c) as string"
+              :options="c.options ?? []"
+              :aria-label="tControl(c.key, c.label)"
+              @update:model-value="(v) => setControl(c.key, v)"
+            />
           </div>
 
           <div v-else class="control-row">

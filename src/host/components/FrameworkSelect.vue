@@ -10,7 +10,7 @@ const frameworks = adapterList.map((a) => ({
   label: a.capabilities.label,
   version: a.capabilities.libraryVersion,
   descKey: `fw.${a.id}.desc`,
-  ready: true,
+  ready: a.capabilities.ready !== false,
 }))
 </script>
 
@@ -19,7 +19,7 @@ const frameworks = adapterList.map((a) => ({
     <header>
       <span class="fw-eyebrow">
         <span class="brand__mark"><Icon name="grid" :size="13" :stroke="2" /></span>
-        theme-preview
+        decink
       </span>
       <h1>{{ t('app.title') }}</h1>
       <p>{{ t('app.subtitle') }}</p>

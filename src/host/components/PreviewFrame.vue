@@ -2,6 +2,7 @@
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import type { ThemeDoc } from '../../core/ir'
 import { PROTOCOL_VERSION, isPreviewMessage, type PagePayload } from '../../core/protocol'
+import { getAdapter } from '../../adapter'
 import { locale, t } from '../../i18n'
 import { reportCompileResult } from '../store'
 import Icon from './Icon.vue'
@@ -20,14 +21,24 @@ const props = defineProps<{
 const iframe = ref<HTMLIFrameElement | null>(null)
 const frame = ref<HTMLDivElement | null>(null)
 const ready = ref(false)
+const loading = ref(true)
 const isFullscreen = ref(false)
+/** Guards the reveal timer against a newer reload superseding it. */
+let loadToken = 0
 
-// Each framework gets its own isolated sandbox entry so Tailwind preflight
-// (Nuxt UI) never leaks into the Element Plus document.
-const src = computed(() => (props.framework === 'element' ? '/preview-element.html' : '/preview.html'))
+// Each framework declares its own isolated sandbox entry so one library's
+// CSS reset / global styles never leak into another's document. BASE_URL
+// carries the deploy prefix (vite `base`), so the iframe still resolves when
+// the studio is served under a path such as /studio/.
+const sandboxBase = import.meta.env.BASE_URL
+const src = computed(() => `${sandboxBase}${getAdapter(props.framework).capabilities.sandbox}`)
 
 watch(src, () => {
   ready.value = false
+  // A fresh sandbox document opens on its default (white) canvas; keep the
+  // host overlay up until the theme has been pushed and painted.
+  loading.value = true
+  loadToken++
 })
 
 function post(msg: unknown) {
@@ -57,6 +68,14 @@ function pushPage() {
   post({ v: PROTOCOL_VERSION, type: 'applyPage', ...JSON.parse(JSON.stringify(props.page)) })
 }
 
+/** Fade the loading overlay out once the pushed theme has had time to paint. */
+function reveal() {
+  const token = loadToken
+  window.setTimeout(() => {
+    if (token === loadToken) loading.value = false
+  }, 200)
+}
+
 function onMessage(e: MessageEvent) {
   if (!isPreviewMessage(e.data)) return
   if (e.data.v !== PROTOCOL_VERSION) return
@@ -64,6 +83,7 @@ function onMessage(e: MessageEvent) {
     ready.value = true
     pushTheme()
     pushPage()
+    reveal()
   } else if (e.data.type === 'compileError') {
     reportCompileResult(e.data.pageId ?? '', e.data.message)
   } else if (e.data.type === 'compiled') {
@@ -123,13 +143,25 @@ function onLoad() {
         <Icon :name="isFullscreen ? 'collapse' : 'expand'" :size="15" />
       </button>
     </div>
-    <iframe
-      ref="iframe"
-      class="preview-frame__iframe"
-      :src="src"
-      sandbox="allow-scripts allow-same-origin"
-      title="预览沙箱"
-      @load="onLoad"
-    />
+    <div class="preview-frame__stage">
+      <iframe
+        ref="iframe"
+        class="preview-frame__iframe"
+        :src="src"
+        sandbox="allow-scripts allow-same-origin"
+        title="预览沙箱"
+        @load="onLoad"
+      />
+      <Transition name="frame-reveal">
+        <div v-if="loading" class="preview-frame__loading" aria-busy="true">
+          <span class="spinner" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle class="spinner__track" cx="12" cy="12" r="10" stroke-width="2" />
+              <circle class="spinner__arc" cx="12" cy="12" r="10" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+        </div>
+      </Transition>
+    </div>
   </div>
 </template>

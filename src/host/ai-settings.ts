@@ -1,7 +1,10 @@
 import { reactive, watch } from 'vue'
 import { defaultAiSettings, type AiSettings } from '../ai/openai'
+import { STORAGE_PREFIX, migrateLegacyStorage } from '../storage'
 
-const STORAGE_KEY = 'theme-preview.ai'
+migrateLegacyStorage()
+
+const STORAGE_KEY = `${STORAGE_PREFIX}ai`
 
 function load(): AiSettings {
   try {

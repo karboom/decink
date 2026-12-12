@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import FrameworkSelect from './components/FrameworkSelect.vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import ControlPanel from './components/ControlPanel.vue'
 import AiChat from './components/AiChat.vue'
 import PreviewFrame from './components/PreviewFrame.vue'
 import ExportDialog from './components/ExportDialog.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
+import SelectMenu from './components/SelectMenu.vue'
 import Icon from './components/Icon.vue'
 import { adapterList, getAdapter } from '../adapter'
 import { PRESETS, CUSTOM_ID } from '../preview/presets/meta'
@@ -23,45 +23,88 @@ const showSettings = computed({
 const adapter = computed(() => getAdapter(state.framework))
 
 type SideTab = 'config' | 'ai'
-const SIDE_TAB_KEY = 'theme-preview.sideTab'
+const SIDE_TAB_KEY = 'decink.sideTab'
 const sideTab = ref<SideTab>(localStorage.getItem(SIDE_TAB_KEY) === 'ai' ? 'ai' : 'config')
 function setSideTab(next: SideTab) {
   sideTab.value = next
   localStorage.setItem(SIDE_TAB_KEY, next)
 }
 
-function onSwitchFramework(e: Event) {
-  selectFramework((e.target as HTMLSelectElement).value)
+/* Sliding highlight that follows the active top view tab. */
+const viewTabsEl = ref<HTMLElement | null>(null)
+const sliderStyle = ref<Record<string, string>>({ width: '0px', transform: 'translateX(0px)', opacity: '0' })
+let tabResize: ResizeObserver | null = null
+
+function updateTabSlider() {
+  const wrap = viewTabsEl.value
+  if (!wrap) return
+  const active = wrap.querySelector<HTMLElement>('.view-tab.active')
+  if (!active) {
+    sliderStyle.value = { width: '0px', transform: 'translateX(0px)', opacity: '0' }
+    return
+  }
+  sliderStyle.value = {
+    width: `${active.offsetWidth}px`,
+    transform: `translateX(${active.offsetLeft}px)`,
+    opacity: '1',
+  }
 }
-function onSwitchLang(e: Event) {
-  setLocale((e.target as HTMLSelectElement).value as Locale)
+
+watch([() => state.preset, () => state.framework], () => nextTick(updateTabSlider))
+
+onMounted(() => {
+  tabResize = new ResizeObserver(updateTabSlider)
+  if (viewTabsEl.value) tabResize.observe(viewTabsEl.value)
+  window.addEventListener('resize', updateTabSlider)
+  document.fonts?.ready.then(updateTabSlider).catch(() => {})
+  nextTick(updateTabSlider)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateTabSlider)
+  tabResize?.disconnect()
+})
+
+/** Repository link — intentionally empty until the project page exists. */
+const GITHUB_URL = ''
+
+function onGithub(e: MouseEvent) {
+  // No URL yet: keep the affordance in place without navigating away.
+  if (!GITHUB_URL) e.preventDefault()
 }
+
+const frameworkOptions = computed(() =>
+  adapterList.map((a) => ({
+    value: a.id,
+    label: `${a.capabilities.label} · ${a.capabilities.libraryVersion}`,
+  })),
+)
+const localeOptions = computed(() => LOCALES.map((l) => ({ value: l.id, label: l.label })))
 </script>
 
 <template>
-  <FrameworkSelect v-if="!state.framework" @select="selectFramework" />
-
-  <div v-else class="studio">
+  <div class="studio">
     <header class="topbar">
       <div class="topbar__left">
         <span class="brand">
           <span class="brand__mark"><Icon name="grid" :size="13" :stroke="2" /></span>
-          <span class="brand__name">theme-preview</span>
+          <span class="brand__name">decink</span>
         </span>
 
         <span class="topbar__div" />
 
-        <label class="select-chip" :title="t('bar.framework')">
-          <Icon name="cube" :size="14" />
-          <select :value="state.framework ?? ''" :aria-label="t('bar.framework')" @change="onSwitchFramework">
-            <option v-for="a in adapterList" :key="a.id" :value="a.id">
-              {{ a.capabilities.label }} · {{ a.capabilities.libraryVersion }}
-            </option>
-          </select>
-        </label>
+        <SelectMenu
+          :model-value="state.framework ?? ''"
+          :options="frameworkOptions"
+          variant="chip"
+          icon="cube"
+          :title="t('bar.framework')"
+          :aria-label="t('bar.framework')"
+          @update:model-value="(v) => selectFramework(String(v))"
+        />
       </div>
 
-      <nav class="view-tabs" :aria-label="t('bar.views')">
+      <nav ref="viewTabsEl" class="view-tabs" :aria-label="t('bar.views')">
+        <span class="view-tabs__slider" :style="sliderStyle" aria-hidden="true" />
         <button
           v-for="p in PRESETS"
           :key="p.id"
@@ -100,14 +143,22 @@ function onSwitchLang(e: Event) {
           </button>
         </div>
 
+        <button class="export-btn" :title="t('bar.export')" :aria-label="t('bar.export')" @click="showExport = true">
+          <Icon name="download" :size="14" />
+          <span class="export-btn__label">{{ t('bar.export') }}</span>
+        </button>
+
         <span class="topbar__div" />
 
-        <label class="select-chip" :title="t('bar.language')">
-          <Icon name="globe" :size="14" />
-          <select :value="locale" :aria-label="t('bar.language')" @change="onSwitchLang">
-            <option v-for="l in LOCALES" :key="l.id" :value="l.id">{{ l.label }}</option>
-          </select>
-        </label>
+        <SelectMenu
+          :model-value="locale"
+          :options="localeOptions"
+          variant="chip"
+          icon="globe"
+          :title="t('bar.language')"
+          :aria-label="t('bar.language')"
+          @update:model-value="(v) => setLocale(String(v) as Locale)"
+        />
 
         <button
           class="icon-btn"
@@ -122,12 +173,18 @@ function onSwitchLang(e: Event) {
 
         <span class="topbar__div" />
 
-        <button class="icon-btn" :title="t('bar.settings')" :aria-label="t('bar.settings')" @click="showSettings = true">
-          <Icon name="sliders" />
-        </button>
-        <button class="icon-btn" :title="t('bar.export')" :aria-label="t('bar.export')" @click="showExport = true">
-          <Icon name="download" />
-        </button>
+        <a
+          class="icon-btn"
+          :href="GITHUB_URL || '#'"
+          :target="GITHUB_URL ? '_blank' : undefined"
+          :rel="GITHUB_URL ? 'noopener noreferrer' : undefined"
+          :aria-disabled="!GITHUB_URL"
+          :title="t('bar.github')"
+          :aria-label="t('bar.github')"
+          @click="onGithub"
+        >
+          <Icon name="github" />
+        </a>
       </div>
     </header>
 
@@ -166,6 +223,16 @@ function onSwitchLang(e: Event) {
             {{ t('side.ai') }}
           </button>
         </div>
+        <button
+          v-if="sideTab === 'ai'"
+          class="side-settings"
+          :title="t('bar.settings')"
+          :aria-label="t('bar.settings')"
+          @click="showSettings = true"
+        >
+          <Icon name="sliders" :size="14" />
+          {{ t('bar.settings') }}
+        </button>
         <ControlPanel v-show="sideTab === 'config'" />
         <AiChat v-show="sideTab === 'ai'" />
       </aside>

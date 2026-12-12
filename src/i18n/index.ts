@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { STORAGE_PREFIX, migrateLegacyStorage } from '../storage'
 
 export type Locale = 'zh-CN' | 'en-US'
 
@@ -7,7 +8,9 @@ export const LOCALES: { id: Locale; label: string }[] = [
   { id: 'en-US', label: 'English' },
 ]
 
-const STORAGE_KEY = 'theme-preview.locale'
+migrateLegacyStorage()
+
+const STORAGE_KEY = `${STORAGE_PREFIX}locale`
 
 function detect(): Locale {
   try {
@@ -33,19 +36,13 @@ export function setLocale(next: Locale) {
 type Dict = Record<string, string>
 
 const zh: Dict = {
-  'app.title': 'AI 主题设计器',
-  'app.subtitle': '先选择一个 UI 框架，仅在该框架下编辑与预览。主题以框架无关 IR 为唯一真源，切换框架时 IR 保持不变。',
-  'fw.ready': '可用',
-  'fw.soon': '即将支持',
-  'fw.nuxtui.desc': '组件墙预览、实时主题、导出 app.config + main.css。',
-  'fw.element.desc': '真实 Element Plus 组件渲染、--el-* 变量主题、导出 CSS + SCSS 覆盖说明。',
-
   'bar.framework': '框架',
   'bar.animate': '动画',
   'bar.replay': '重放',
   'bar.dark': '暗色',
   'bar.settings': '设置',
   'bar.export': '导出',
+  'bar.github': 'GitHub 仓库',
   'preview.fullscreen': '全屏',
   'preview.exitFullscreen': '退出全屏',
   'bar.language': '语言',
@@ -563,19 +560,13 @@ const zh: Dict = {
 }
 
 const en: Dict = {
-  'app.title': 'AI Theme Designer',
-  'app.subtitle': 'Pick a UI framework and work only within it. The theme is a framework-agnostic IR, so switching frameworks keeps the IR unchanged.',
-  'fw.ready': 'Available',
-  'fw.soon': 'Coming soon',
-  'fw.nuxtui.desc': 'Component gallery, live theme, export app.config + main.css.',
-  'fw.element.desc': 'Real Element Plus components, --el-* token theming, export CSS + SCSS overrides.',
-
   'bar.framework': 'Framework',
   'bar.animate': 'Motion',
   'bar.replay': 'Replay',
   'bar.dark': 'Dark',
   'bar.settings': 'Settings',
   'bar.export': 'Export',
+  'bar.github': 'GitHub repository',
   'preview.fullscreen': 'Full screen',
   'preview.exitFullscreen': 'Exit full screen',
   'bar.language': 'Language',

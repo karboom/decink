@@ -3,10 +3,14 @@ import { defaultDoc, resolveDoc, sparseOf, mergePatch, type ThemeDoc } from '../
 import { setPath } from '../core/path'
 import { newPageId, type PagePayload } from '../core/protocol'
 import type { ChatAction, ChatTurn } from '../ai/chat'
+import { STORAGE_PREFIX, migrateLegacyStorage } from '../storage'
+import { adapterList } from '../adapter'
 
 export type { ChatAction, ChatTurn }
 
-const STORAGE_KEY = 'theme-preview.v1'
+migrateLegacyStorage()
+
+const STORAGE_KEY = `${STORAGE_PREFIX}v1`
 
 function loadSparse(): ThemeDoc {
   try {
@@ -63,7 +67,8 @@ export interface StudioState {
   settingsOpen: boolean
 }
 
-const FRAMEWORKS = ['nuxtui', 'element']
+/** Pages and chats are isolated per adapter; the list follows the registry. */
+const FRAMEWORKS = adapterList.map((a) => a.id)
 
 function loadPage(fw: string): GeneratedPage | null {
   try {
@@ -87,8 +92,14 @@ function loadChat(fw: string): ChatTurn[] {
   }
 }
 
+/** Start in a working framework: a stale id from a removed adapter falls back. */
+function initialFramework(): string {
+  const saved = localStorage.getItem(`${STORAGE_KEY}.framework`)
+  return saved && FRAMEWORKS.includes(saved) ? saved : (FRAMEWORKS[0] ?? 'nuxtui')
+}
+
 export const state = reactive<StudioState>({
-  framework: localStorage.getItem(`${STORAGE_KEY}.framework`),
+  framework: initialFramework(),
   doc: resolveDoc(loadSparse()),
   dark: false,
   preset: localStorage.getItem(`${STORAGE_KEY}.preset`) || 'gallery',
@@ -283,13 +294,43 @@ watch(
   { deep: true },
 )
 
+/** Replace image bytes with a text marker: transcript survives, quota does too. */
+function withoutImages(turn: ChatTurn): ChatTurn {
+  if (!turn.images?.length) return turn
+  const { images, ...rest } = turn
+  return { ...rest, text: `${turn.text}${turn.text ? '\n' : ''}[参考图 ×${images.length}]` }
+}
+
+/** Persist one transcript; images are dropped from older turns before giving up. */
+function saveChat(key: string, turns: ChatTurn[]) {
+  if (!turns.length) {
+    localStorage.removeItem(key)
+    return
+  }
+  try {
+    localStorage.setItem(key, JSON.stringify(turns))
+    return
+  } catch {
+    /* quota exceeded — try leaner copies below */
+  }
+  const newest = turns[turns.length - 1]
+  const lean = turns.map((t) => (t === newest ? t : withoutImages(t)))
+  try {
+    localStorage.setItem(key, JSON.stringify(lean))
+  } catch {
+    try {
+      localStorage.setItem(key, JSON.stringify(turns.map(withoutImages)))
+    } catch {
+      /* storage full for other reasons: keep the in-memory chat intact */
+    }
+  }
+}
+
 watch(
   () => state.chats,
   () => {
     for (const [fw, turns] of Object.entries(state.chats)) {
-      const key = `${STORAGE_KEY}.chat.${fw}`
-      if (turns.length) localStorage.setItem(key, JSON.stringify(turns))
-      else localStorage.removeItem(key)
+      saveChat(`${STORAGE_KEY}.chat.${fw}`, turns)
     }
   },
   { deep: true },
