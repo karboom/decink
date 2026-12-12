@@ -1,28 +1,29 @@
 import { resolveDoc, type ThemeDoc } from '../core/ir'
 import { appAliasCss, applyAppAliases } from '../core/aliases'
 import { themeVars, type Mode } from '../core/theme-derive'
+import { parseColor } from '../core/contrast'
 import type { CapabilityManifest, CompileResult, ControlDescriptor, ThemeAdapter } from './types'
 
 const FRAMEWORK = 'nuxtui'
 
 const controls: ControlDescriptor[] = [
-  { key: 'colors.primary', group: 'Colors', label: '主色 Primary', kind: 'color', default: '#3b82f6', tokens: ['--ui-primary'], support: { nuxtui: 'native' } },
-  { key: 'colors.neutral', group: 'Colors', label: '中性色 Neutral', kind: 'color', default: '#64748b', tokens: ['--ui-neutral'], support: { nuxtui: 'native' } },
-  { key: 'colors.secondary', group: 'Colors', label: '次色 Secondary', kind: 'color', default: '#8b5cf6', tokens: ['--ui-secondary'], support: { nuxtui: 'native' } },
-  { key: 'colors.success', group: 'Colors', label: '成功 Success', kind: 'color', default: '#22c55e', tokens: ['--ui-success'], support: { nuxtui: 'native' } },
-  { key: 'colors.warning', group: 'Colors', label: '警告 Warning', kind: 'color', default: '#f59e0b', tokens: ['--ui-warning'], support: { nuxtui: 'native' } },
-  { key: 'colors.danger', group: 'Colors', label: '危险 Danger', kind: 'color', default: '#ef4444', tokens: ['--ui-danger'], support: { nuxtui: 'native' } },
-  { key: 'colors.info', group: 'Colors', label: '信息 Info', kind: 'color', default: '#0ea5e9', tokens: ['--ui-info'], support: { nuxtui: 'native' } },
-  { key: 'surface.base', group: 'Surface', label: '页面背景', kind: 'color', default: '#ffffff', tokens: ['--ui-bg'], support: { nuxtui: 'native' } },
-  { key: 'surface.muted', group: 'Surface', label: '卡片 / 次级背景', kind: 'color', default: '#f8fafc', tokens: ['--ui-bg-muted'], support: { nuxtui: 'native' } },
-  { key: 'surface.border', group: 'Surface', label: '边框色', kind: 'color', default: '#e2e8f0', tokens: ['--ui-border'], support: { nuxtui: 'native' } },
-  { key: 'surface.text', group: 'Surface', label: '正文文字色', kind: 'color', default: '#0f172a', tokens: ['--ui-text'], support: { nuxtui: 'native' } },
+  { key: 'colors.primary', group: 'Colors', label: '主色 Primary', kind: 'color', default: 'hsl(217 91% 60%)', tokens: ['--ui-primary'], support: { nuxtui: 'native' } },
+  { key: 'colors.neutral', group: 'Colors', label: '中性色 Neutral', kind: 'color', default: 'hsl(215 16% 47%)', tokens: ['--ui-neutral'], support: { nuxtui: 'native' } },
+  { key: 'colors.secondary', group: 'Colors', label: '次色 Secondary', kind: 'color', default: 'hsl(258 90% 66%)', tokens: ['--ui-secondary'], support: { nuxtui: 'native' } },
+  { key: 'colors.success', group: 'Colors', label: '成功 Success', kind: 'color', default: 'hsl(142 71% 45%)', tokens: ['--ui-success'], support: { nuxtui: 'native' } },
+  { key: 'colors.warning', group: 'Colors', label: '警告 Warning', kind: 'color', default: 'hsl(38 92% 50%)', tokens: ['--ui-warning'], support: { nuxtui: 'native' } },
+  { key: 'colors.danger', group: 'Colors', label: '危险 Danger', kind: 'color', default: 'hsl(0 84% 60%)', tokens: ['--ui-danger'], support: { nuxtui: 'native' } },
+  { key: 'colors.info', group: 'Colors', label: '信息 Info', kind: 'color', default: 'hsl(199 89% 48%)', tokens: ['--ui-info'], support: { nuxtui: 'native' } },
+  { key: 'surface.base', group: 'Surface', label: '页面背景', kind: 'color', default: 'hsl(0 0% 100%)', tokens: ['--ui-bg'], support: { nuxtui: 'native' } },
+  { key: 'surface.muted', group: 'Surface', label: '卡片 / 次级背景', kind: 'color', default: 'hsl(210 40% 98%)', tokens: ['--ui-bg-muted'], support: { nuxtui: 'native' } },
+  { key: 'surface.border', group: 'Surface', label: '边框色', kind: 'color', default: 'hsl(214 32% 91%)', tokens: ['--ui-border'], support: { nuxtui: 'native' } },
+  { key: 'surface.text', group: 'Surface', label: '正文文字色', kind: 'color', default: 'hsl(222 47% 11%)', tokens: ['--ui-text'], support: { nuxtui: 'native' } },
   { key: 'surface.material', group: 'Surface', label: '表面材质', kind: 'select', default: 'solid', options: [
     { label: '实色 solid', value: 'solid' },
     { label: '玻璃 glass', value: 'glass' },
   ], tokens: ['--ui-blur', '--ui-bg-raised'], support: { nuxtui: 'approx' } },
-  { key: 'gradient.from', group: 'Colors', label: '渐变色 A', kind: 'color', default: '#3b82f6', tokens: ['--ui-grad'], support: { nuxtui: 'approx' } },
-  { key: 'gradient.to', group: 'Colors', label: '渐变色 B', kind: 'color', default: '#6366f1', tokens: ['--ui-grad'], support: { nuxtui: 'approx' } },
+  { key: 'gradient.from', group: 'Colors', label: '渐变色 A', kind: 'color', default: 'hsl(217 91% 60%)', tokens: ['--ui-grad'], support: { nuxtui: 'approx' } },
+  { key: 'gradient.to', group: 'Colors', label: '渐变色 B', kind: 'color', default: 'hsl(239 84% 67%)', tokens: ['--ui-grad'], support: { nuxtui: 'approx' } },
   { key: 'gradient.angle', group: 'Colors', label: '渐变角度', kind: 'range', default: 135, min: 0, max: 360, step: 5, tokens: ['--ui-grad'], support: { nuxtui: 'approx' } },
   { key: 'radius.base', group: 'Shape', label: '圆角 Base (px)', kind: 'range', default: 8, min: 0, max: 24, step: 1, tokens: ['--ui-radius'], support: { nuxtui: 'native' } },
   { key: 'radius.small', group: 'Shape', label: '圆角 Small (px)', kind: 'range', default: 4, min: 0, max: 16, step: 1, tokens: ['--ui-radius-sm'], support: { nuxtui: 'native' } },
@@ -86,6 +87,7 @@ export const manifest: CapabilityManifest = {
   id: FRAMEWORK,
   label: 'Nuxt UI',
   libraryVersion: '@nuxt/ui@4.12.x',
+  sandbox: 'preview.html',
   controls,
   componentGallery: ['button', 'input', 'card', 'badge', 'alert', 'select', 'table', 'modal', 'tooltip'],
 }
@@ -100,14 +102,9 @@ const PALETTE_NAMES: Record<string, [number, number, number]> = {
   rose: [244, 63, 94],
 }
 
-function hexToRgb(hex: string): [number, number, number] {
-  const h = hex.replace('#', '')
-  const int = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16)
-  return [(int >> 16) & 255, (int >> 8) & 255, int & 255]
-}
-
-function nearestPalette(hex: string): string {
-  const [r, g, b] = hexToRgb(hex)
+function nearestPalette(color: string): string {
+  const parsed = parseColor(color) ?? { r: 0, g: 0, b: 0 }
+  const { r, g, b } = parsed
   let best = 'blue'
   let bestDist = Infinity
   for (const [name, [pr, pg, pb]] of Object.entries(PALETTE_NAMES)) {
@@ -170,7 +167,7 @@ export const nuxtuiAdapter: ThemeAdapter = {
       .map(([role, val]) => `      ${role}: '${nearestPalette(val as string)}', // ${val}`)
       .join('\n')
 
-    const config = `// Generated by theme-preview · adapter ${FRAMEWORK} (${manifest.libraryVersion})
+    const config = `// Generated by decink · adapter ${FRAMEWORK} (${manifest.libraryVersion})
 export default defineAppConfig({
   ui: {
     theme: {
@@ -188,7 +185,7 @@ ${colorEntries}
       '颜色：IR 存十六进制种子；--ui-* 由代码按 OKLCH 明度阶梯派生（含 on-color / 文字阶梯 / 边框 / 暗色），app.config 只映射最接近的 Nuxt 调色板名。',
       '暗色：.dark 块由同一组种子推导，不再是固定灰阶。',
     ]
-    return { css, config, notes }
+    return { css, config, configFile: 'app.config.ts', notes }
   },
   runtimeApply(ir: ThemeDoc, opts?: { dark?: boolean }) {
     if (typeof document === 'undefined') return
@@ -204,3 +201,4 @@ ${colorEntries}
 }
 
 export { nearestPalette }
+export default nuxtuiAdapter

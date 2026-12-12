@@ -25,6 +25,10 @@ export interface CapabilityManifest {
   id: string
   label: string
   libraryVersion: string
+  /** Sandbox entry (html file at the project root) rendered in the preview iframe. */
+  sandbox: string
+  /** false → listed in the framework switcher as "coming soon". */
+  ready?: boolean
   controls: ControlDescriptor[]
   componentGallery: string[]
 }
@@ -32,6 +36,8 @@ export interface CapabilityManifest {
 export interface CompileResult {
   css: string
   config?: string
+  /** Filename for the `config` payload (each library wants a different one). */
+  configFile?: string
   notes?: string[]
 }
 

@@ -1,27 +1,27 @@
 import { resolveDoc, type ThemeDoc } from '../core/ir'
 import { mixOklab } from '../core/color'
-import { deriveTheme, themeVars, type Mode } from '../core/theme-derive'
+import { deriveTheme, hslifyVars, themeVars, type Mode } from '../core/theme-derive'
 import { appAliasCss, applyAppAliases } from '../core/aliases'
 import type { CapabilityManifest, CompileResult, ControlDescriptor, ThemeAdapter } from './types'
 
 const FRAMEWORK = 'element'
 
 const controls: ControlDescriptor[] = [
-  { key: 'colors.primary', group: 'Colors', label: '主色 Primary', kind: 'color', default: '#409eff', tokens: ['--el-color-primary', '--el-color-primary-light-*'], support: { element: 'native' } },
-  { key: 'colors.success', group: 'Colors', label: '成功 Success', kind: 'color', default: '#67c23a', tokens: ['--el-color-success'], support: { element: 'native' } },
-  { key: 'colors.warning', group: 'Colors', label: '警告 Warning', kind: 'color', default: '#e6a23c', tokens: ['--el-color-warning'], support: { element: 'native' } },
-  { key: 'colors.danger', group: 'Colors', label: '危险 Danger', kind: 'color', default: '#f56c6c', tokens: ['--el-color-danger'], support: { element: 'native' } },
-  { key: 'colors.info', group: 'Colors', label: '信息 Info', kind: 'color', default: '#909399', tokens: ['--el-color-info'], support: { element: 'native' } },
-  { key: 'surface.base', group: 'Surface', label: '页面背景', kind: 'color', default: '#ffffff', tokens: ['--el-bg-color'], support: { element: 'native' } },
-  { key: 'surface.muted', group: 'Surface', label: '次级背景', kind: 'color', default: '#f5f7fa', tokens: ['--el-fill-color-light'], support: { element: 'native' } },
-  { key: 'surface.border', group: 'Surface', label: '边框色', kind: 'color', default: '#dcdfe6', tokens: ['--el-border-color'], support: { element: 'native' } },
-  { key: 'surface.text', group: 'Surface', label: '正文文字色', kind: 'color', default: '#303133', tokens: ['--el-text-color-primary'], support: { element: 'native' } },
+  { key: 'colors.primary', group: 'Colors', label: '主色 Primary', kind: 'color', default: 'hsl(210 100% 63%)', tokens: ['--el-color-primary', '--el-color-primary-light-*'], support: { element: 'native' } },
+  { key: 'colors.success', group: 'Colors', label: '成功 Success', kind: 'color', default: 'hsl(100 54% 49%)', tokens: ['--el-color-success'], support: { element: 'native' } },
+  { key: 'colors.warning', group: 'Colors', label: '警告 Warning', kind: 'color', default: 'hsl(36 77% 57%)', tokens: ['--el-color-warning'], support: { element: 'native' } },
+  { key: 'colors.danger', group: 'Colors', label: '危险 Danger', kind: 'color', default: 'hsl(0 87% 69%)', tokens: ['--el-color-danger'], support: { element: 'native' } },
+  { key: 'colors.info', group: 'Colors', label: '信息 Info', kind: 'color', default: 'hsl(220 4% 58%)', tokens: ['--el-color-info'], support: { element: 'native' } },
+  { key: 'surface.base', group: 'Surface', label: '页面背景', kind: 'color', default: 'hsl(0 0% 100%)', tokens: ['--el-bg-color'], support: { element: 'native' } },
+  { key: 'surface.muted', group: 'Surface', label: '次级背景', kind: 'color', default: 'hsl(216 33% 97%)', tokens: ['--el-fill-color-light'], support: { element: 'native' } },
+  { key: 'surface.border', group: 'Surface', label: '边框色', kind: 'color', default: 'hsl(222 17% 88%)', tokens: ['--el-border-color'], support: { element: 'native' } },
+  { key: 'surface.text', group: 'Surface', label: '正文文字色', kind: 'color', default: 'hsl(220 3% 19%)', tokens: ['--el-text-color-primary'], support: { element: 'native' } },
   { key: 'surface.material', group: 'Surface', label: '表面材质', kind: 'select', default: 'solid', options: [
     { label: '实色 solid', value: 'solid' },
     { label: '玻璃 glass', value: 'glass' },
   ], tokens: ['--app-blur'], support: { element: 'approx' } },
-  { key: 'gradient.from', group: 'Colors', label: '渐变色 A', kind: 'color', default: '#409eff', tokens: ['--app-grad'], support: { element: 'approx' } },
-  { key: 'gradient.to', group: 'Colors', label: '渐变色 B', kind: 'color', default: '#6366f1', tokens: ['--app-grad'], support: { element: 'approx' } },
+  { key: 'gradient.from', group: 'Colors', label: '渐变色 A', kind: 'color', default: 'hsl(210 100% 63%)', tokens: ['--app-grad'], support: { element: 'approx' } },
+  { key: 'gradient.to', group: 'Colors', label: '渐变色 B', kind: 'color', default: 'hsl(239 84% 67%)', tokens: ['--app-grad'], support: { element: 'approx' } },
   { key: 'gradient.angle', group: 'Colors', label: '渐变角度', kind: 'range', default: 135, min: 0, max: 360, step: 5, tokens: ['--app-grad'], support: { element: 'approx' } },
   { key: 'radius.base', group: 'Shape', label: '圆角 Base (px)', kind: 'range', default: 4, min: 0, max: 24, step: 1, tokens: ['--el-border-radius-base'], support: { element: 'native' } },
   { key: 'radius.small', group: 'Shape', label: '圆角 Small (px)', kind: 'range', default: 2, min: 0, max: 16, step: 1, tokens: ['--el-border-radius-small'], support: { element: 'native' } },
@@ -84,14 +84,15 @@ export const manifest: CapabilityManifest = {
   id: FRAMEWORK,
   label: 'Element Plus',
   libraryVersion: 'element-plus@2.x',
+  sandbox: 'preview-element.html',
   controls,
   componentGallery: ['button', 'input', 'select', 'switch', 'checkbox', 'tag', 'alert', 'card', 'table', 'pagination', 'dialog'],
 }
 
 // ---- color scale ----------------------------------------------------------
 
-const WHITE = '#ffffff'
-const BLACK = '#000000'
+const WHITE = 'hsl(0 0% 100%)'
+const BLACK = 'hsl(0 0% 0%)'
 
 /**
  * Element derives light-N (mix with white by N*10%) and dark-2 (mix with black
@@ -99,7 +100,7 @@ const BLACK = '#000000'
  * instead, otherwise pale pastel fills appear on a near-black page.
  */
 export function colorScale(hex: string, mode: Mode = 'light'): Record<string, string> {
-  const toward = mode === 'dark' ? '#0b0b0c' : WHITE
+  const toward = mode === 'dark' ? 'hsl(240 4% 5%)' : WHITE
   return {
     '3': mixOklab(hex, toward, 0.3),
     '5': mixOklab(hex, toward, 0.5),
@@ -163,7 +164,8 @@ export function computeElementVars(doc: ThemeDoc, mode: Mode = 'light'): Record<
 
   const overrides = doc.tokens?.[mode]
   if (overrides) Object.assign(out, overrides)
-  return out
+  // Element reads colors as hsl() too — one notation across preview, export and panel.
+  return hslifyVars(out)
 }
 
 function cssBlock(selector: string, vars: Record<string, string>): string {
@@ -198,7 +200,7 @@ export const elementAdapter: ThemeAdapter = {
 // 也可用构建期 SCSS：
 // @forward 'element-plus/theme-chalk/src/common/var.scss' with (
 //   $colors: (
-//     'primary': ('base': ${doc.colors?.primary ?? '#409eff'}),
+//     'primary': ('base': ${doc.colors?.primary ?? 'hsl(210 100% 63%)'}),
 //   ),
 //   $border-radius: ('base': ${doc.radius?.base ?? 4}px),
 // );
@@ -209,7 +211,7 @@ ${css}`
       '背景 / 边框 / 文字按语义分层（page / card / overlay / fill / border / text），暗色同样由种子推导。',
       'Element 的 SCSS 变量可在构建期用 @forward ... with (...) 覆盖；此处导出运行期 :root + .dark 方案。',
     ]
-    return { css, config, notes }
+    return { css, config, configFile: 'theme.scss', notes }
   },
   runtimeApply(ir: ThemeDoc, opts?: { dark?: boolean }) {
     if (typeof document === 'undefined') return
@@ -228,3 +230,4 @@ ${css}`
 }
 
 export { colorScale as elementColorScale }
+export default elementAdapter

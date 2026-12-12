@@ -24,32 +24,34 @@ export const presetMap: Record<string, Component> = {
   custom: CustomPreset,
 }
 
-// Framework-specific overrides. Loaded lazily so each sandbox entry only pulls
-// the variant it renders: the Nuxt UI entry never imports Element pages and
-// vice-versa.
-const nuxtuiMap: Record<string, Component> = {
-  login: defineAsyncComponent(() => import('./nuxtui/LoginPreset.vue')),
-  dashboard: defineAsyncComponent(() => import('./nuxtui/DashboardPreset.vue')),
-  list: defineAsyncComponent(() => import('./nuxtui/ListPreset.vue')),
-  chat: defineAsyncComponent(() => import('./nuxtui/AiChatPreset.vue')),
-  feed: defineAsyncComponent(() => import('./nuxtui/FeedPreset.vue')),
-  shop: defineAsyncComponent(() => import('./nuxtui/ShopPreset.vue')),
-  pricing: defineAsyncComponent(() => import('./nuxtui/PricingPreset.vue')),
-  approval: defineAsyncComponent(() => import('./nuxtui/ApprovalPreset.vue')),
+// Framework-specific overrides live in `presets/<framework>/<Preset>.vue` and
+// are discovered lazily, so each sandbox entry only pulls the variants it
+// renders. A new framework needs no edit here: create the folder, done.
+const variantLoaders = import.meta.glob('./*/*.vue') as Record<string, () => Promise<{ default: Component }>>
+
+const variantCache = new Map<string, Record<string, Component>>()
+
+function presetIdFromPath(path: string): string {
+  const base = path.slice(path.lastIndexOf('/') + 1).replace(/Preset\.vue$/, '')
+  const id = base.toLowerCase()
+  return id === 'aichat' ? 'chat' : id
 }
-const elementMap: Record<string, Component> = {
-  login: defineAsyncComponent(() => import('./element/LoginPreset.vue')),
-  dashboard: defineAsyncComponent(() => import('./element/DashboardPreset.vue')),
-  list: defineAsyncComponent(() => import('./element/ListPreset.vue')),
-  chat: defineAsyncComponent(() => import('./element/AiChatPreset.vue')),
-  feed: defineAsyncComponent(() => import('./element/FeedPreset.vue')),
-  shop: defineAsyncComponent(() => import('./element/ShopPreset.vue')),
-  pricing: defineAsyncComponent(() => import('./element/PricingPreset.vue')),
-  approval: defineAsyncComponent(() => import('./element/ApprovalPreset.vue')),
+
+function variantsFor(framework: string): Record<string, Component> {
+  const cached = variantCache.get(framework)
+  if (cached) return cached
+  const map: Record<string, Component> = {}
+  for (const [path, loader] of Object.entries(variantLoaders)) {
+    const dir = path.slice(2, path.lastIndexOf('/'))
+    if (dir !== framework) continue
+    map[presetIdFromPath(path)] = defineAsyncComponent(loader)
+  }
+  variantCache.set(framework, map)
+  return map
 }
 
 export function getPreset(id: string, framework?: string | null): Component | undefined {
-  const overrides = framework === 'element' ? elementMap : nuxtuiMap
+  const overrides = framework ? variantsFor(framework) : {}
   return overrides[id] ?? presetMap[id]
 }
 

@@ -30,7 +30,11 @@
 /* The business pages live on the app background (not the raw canvas), so cards
    read as elevated surfaces instead of blending into a white page. */
 .preview-root.mode-ui,
-.preview-root.mode-element {
+.preview-root.mode-element,
+.preview-root.mode-prime,
+.preview-root.mode-tdesign,
+.preview-root.mode-shadcn,
+.preview-root.mode-antd {
   background: var(--app-bg);
 }
 
@@ -41,6 +45,8 @@
   transition: none !important;
   animation: none !important;
 }
+
+
 
 .pp {
   padding: 28px 24px 40px;

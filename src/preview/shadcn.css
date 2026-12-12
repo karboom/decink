@@ -1,0 +1,402 @@
+/* shadcn-vue token surface.
+   Tokens are bare HSL triplets ("222 47% 11%"), consumed as hsl(var(--x)).
+   Every rule below reads tokens only — no literal colors — so the adapter can
+   theme the whole set at runtime. */
+
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 2px);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.sc-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.sc-btn--sm {
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.8rem;
+}
+.sc-btn--lg {
+  height: 2.75rem;
+  padding: 0 1.5rem;
+}
+.sc-btn--default {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.sc-btn--default:hover {
+  background: hsl(var(--primary) / 0.9);
+}
+.sc-btn--secondary {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+.sc-btn--outline {
+  border-color: hsl(var(--border));
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.sc-btn--outline:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+.sc-btn--ghost {
+  background: transparent;
+  color: hsl(var(--foreground));
+}
+.sc-btn--ghost:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+.sc-btn--destructive {
+  background: hsl(var(--destructive));
+  color: hsl(var(--destructive-foreground));
+}
+
+.sc-input {
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--input));
+  border-radius: calc(var(--radius) - 2px);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sc-input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.sc-input:focus {
+  border-color: hsl(var(--ring));
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.22);
+}
+.sc-textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+.sc-select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, hsl(var(--muted-foreground)) 50%),
+    linear-gradient(135deg, hsl(var(--muted-foreground)) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2rem;
+}
+
+.sc-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.sc-badge--default {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.sc-badge--secondary {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+.sc-badge--outline {
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+.sc-badge--success {
+  background: hsl(var(--success) / 0.14);
+  color: hsl(var(--success) / 0.95);
+}
+.sc-badge--warning {
+  background: hsl(var(--warning) / 0.16);
+  color: hsl(var(--warning) / 0.95);
+}
+.sc-badge--danger {
+  background: hsl(var(--destructive) / 0.14);
+  color: hsl(var(--destructive));
+}
+
+.sc-card {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow, 0 1px 2px hsl(var(--foreground) / 0.06));
+  padding: 1rem;
+}
+.sc-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.sc-card__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sc-card__content {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.sc-alert {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  background: hsl(var(--card));
+  font-size: 0.82rem;
+}
+.sc-alert__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 5px;
+  background: hsl(var(--primary));
+  flex: none;
+}
+.sc-alert--success {
+  border-color: hsl(var(--success) / 0.35);
+  background: hsl(var(--success) / 0.1);
+}
+.sc-alert--success .sc-alert__dot {
+  background: hsl(var(--success));
+}
+.sc-alert--warning {
+  border-color: hsl(var(--warning) / 0.35);
+  background: hsl(var(--warning) / 0.1);
+}
+.sc-alert--warning .sc-alert__dot {
+  background: hsl(var(--warning));
+}
+.sc-alert--danger {
+  border-color: hsl(var(--destructive) / 0.35);
+  background: hsl(var(--destructive) / 0.1);
+}
+.sc-alert--danger .sc-alert__dot {
+  background: hsl(var(--destructive));
+}
+.sc-alert__title {
+  font-weight: 600;
+}
+.sc-alert__desc {
+  color: hsl(var(--muted-foreground));
+}
+
+.sc-switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--muted));
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.sc-switch.is-on {
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+}
+.sc-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: hsl(var(--background));
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.2);
+  transition: transform 0.15s;
+}
+.sc-switch.is-on .sc-switch__thumb {
+  transform: translateX(16px);
+}
+
+.sc-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.sc-checkbox input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.sc-checkbox__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid hsl(var(--input));
+  border-radius: 4px;
+  font-size: 10px;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--background));
+}
+.sc-checkbox input:checked + .sc-checkbox__box {
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+}
+.sc-checkbox.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.sc-tabs {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: calc(var(--radius) - 2px);
+  background: hsl(var(--muted));
+}
+.sc-tab {
+  border: 0;
+  background: transparent;
+  border-radius: calc(var(--radius) - 4px);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.sc-tab.is-active {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.08);
+}
+
+.sc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: hsl(var(--foreground) / 0.45);
+}
+.sc-dialog {
+  width: min(420px, 100%);
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px hsl(var(--foreground) / 0.25);
+  padding: 1rem;
+}
+.sc-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0.65rem;
+}
+.sc-dialog__title {
+  font-weight: 600;
+}
+.sc-dialog__close {
+  border: 0;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  font-size: 13px;
+}
+.sc-dialog__body {
+  font-size: 0.85rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.sc-progress {
+  height: 7px;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  overflow: hidden;
+}
+.sc-progress__bar {
+  height: 100%;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  transition: width 0.2s;
+}
+
+.sc-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  font-size: 10.5px;
+  font-weight: 600;
+  flex: none;
+}
+
+.sc-separator {
+  height: 1px;
+  background: hsl(var(--border));
+}
+
+.sc-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  margin-bottom: 4px;
+}
+.sc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.sc-table th,
+.sc-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.sc-table th {
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.sc-table tbody tr:last-child td {
+  border-bottom: 0;
+}

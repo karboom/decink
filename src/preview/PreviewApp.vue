@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import Gallery from './Gallery.vue'
-import ElementGallery from './ElementGallery.vue'
+import { computed, onMounted, onBeforeUnmount, ref, type Component } from 'vue'
 import { getPreset } from './presets'
 import RenderBoundary from './RenderBoundary.vue'
 import { providePage } from './page-context'
@@ -16,13 +14,25 @@ const framework = ref('nuxtui')
 const preset = ref('gallery')
 const animate = ref(true)
 const replay = ref(0)
-/** Bumped by the crash panel's retry to force a clean remount. */
+/** Bumped by the crash panel's「重新挂载」to force a clean remount. */
 const nonce = ref(0)
 /** Template pushed by the studio for the「自定义」canvas. */
 const page = ref<PagePayload>({ title: '', sfc: '', pageId: '', framework: undefined })
 providePage(page)
 
-const isElement = computed(() => framework.value === 'element')
+// Galleries are discovered by filename convention: `<id>Gallery.vue` for a
+// framework id, with the bare `Gallery.vue` as the Nuxt UI wall and fallback.
+// Adding a framework requires no edit here either.
+const galleries = import.meta.glob<Component>('./*Gallery.vue', { eager: true, import: 'default' })
+
+function galleryFor(id: string): Component {
+  const name = id === 'nuxtui' ? 'Gallery' : `${id.charAt(0).toUpperCase()}${id.slice(1)}Gallery`
+  return galleries[`./${name}.vue`] ?? galleries['./Gallery.vue']
+}
+
+const gallery = computed(() => galleryFor(framework.value))
+// Framework stylesheets key their document chrome off a `mode-*` class.
+const modeClass = computed(() => (framework.value === 'nuxtui' ? 'mode-ui' : `mode-${framework.value}`))
 const activePreset = computed(() => (preset.value && preset.value !== 'gallery' ? getPreset(preset.value, framework.value) : undefined))
 
 function onMessage(e: MessageEvent) {
@@ -78,11 +88,10 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 <template>
   <!-- `is-dark` instead of `dark`: framework stylesheets re-declare --ui-* on
        `.dark` elements, which would shadow the tokens applied to <html>. -->
-  <div class="preview-root" :class="[isElement ? 'mode-element' : 'mode-ui', { 'is-dark': dark, 'no-animation': !animate }]">
+  <div class="preview-root" :class="[modeClass, { 'is-dark': dark, 'no-animation': !animate }]">
     <RenderBoundary :branch="`${framework}-${preset}-${replay}`" @retry="nonce++">
       <component :is="activePreset" v-if="activePreset" :key="`${preset}-${replay}-${nonce}`" :animate="animate" />
-      <ElementGallery v-else-if="isElement" :key="`element-${nonce}`" />
-      <Gallery v-else :key="`gallery-${nonce}`" :dark="dark" />
+      <component :is="gallery" v-else :key="`gallery-${nonce}`" :dark="dark" />
     </RenderBoundary>
   </div>
 </template>
