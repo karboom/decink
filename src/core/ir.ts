@@ -59,17 +59,21 @@ export interface ThemeDoc {
   custom?: Record<string, Record<string, unknown>>
 }
 
-/** The fully-populated default doc. Sparse ThemeDoc stores only diffs against this. */
+/** The fully-populated default doc. Sparse ThemeDoc stores only diffs against this.
+ *
+ *  Colors are written in hsl() — the tool's default notation. Hex and rgb() are
+ *  still accepted by the schema and by every parser, so presets, imports and
+ *  docs saved before this change keep working. */
 export const defaultDoc: ThemeDoc = {
   version: 1,
   colors: {
-    primary: '#3b82f6',
-    neutral: '#64748b',
-    secondary: '#8b5cf6',
-    success: '#22c55e',
-    warning: '#f59e0b',
-    danger: '#ef4444',
-    info: '#0ea5e9',
+    primary: 'hsl(217 91% 60%)',
+    neutral: 'hsl(215 16% 47%)',
+    secondary: 'hsl(258 90% 66%)',
+    success: 'hsl(142 71% 45%)',
+    warning: 'hsl(38 92% 50%)',
+    danger: 'hsl(0 84% 60%)',
+    info: 'hsl(199 89% 48%)',
   },
   radius: { base: 8, small: 4, round: 12 },
   shadow: 'md',

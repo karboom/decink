@@ -1,7 +1,20 @@
 import * as v from 'valibot'
 import type { ThemeDoc } from './ir'
 
-const HEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
+const HEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
+// Colors default to hsl() in the IR; hex and rgb() are still accepted so
+// presets, exported docs and older saved themes keep validating. Anything with
+// `var()`, `url()` or a `;` falls through the full-string match below.
+const NUM = '-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)'
+const SEP = '(?:\\s*,\\s*|\\s+)'
+const ALPHA = `(?:[,/]\\s*${NUM}%?)?`
+const COLOR = new RegExp(
+  '^(?:' +
+    '#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})' +
+    `|hsla?\\(\\s*${NUM}(?:deg)?${SEP}${NUM}%${SEP}${NUM}%\\s*${ALPHA}\\s*\\)` +
+    `|rgba?\\(\\s*${NUM}${SEP}${NUM}${SEP}${NUM}\\s*${ALPHA}\\s*\\)` +
+    ')$',
+)
 // Token keys may be CSS custom properties (`--ui-…`) or plain identifiers.
 const SAFE_NAME = /^(--)?[a-zA-Z_][a-zA-Z0-9_-]*$/
 
@@ -16,13 +29,13 @@ export const colorRoleSchema = v.picklist([
 ])
 
 const sparseColors = v.strictObject({
-  primary: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  neutral: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  secondary: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  success: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  warning: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  danger: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  info: v.optional(v.pipe(v.string(), v.regex(HEX))),
+  primary: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  neutral: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  secondary: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  success: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  warning: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  danger: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  info: v.optional(v.pipe(v.string(), v.regex(COLOR))),
 })
 
 const radiusSchema = v.strictObject({
@@ -45,16 +58,16 @@ const typographySchema = v.strictObject({
 })
 
 const surfaceSchema = v.strictObject({
-  base: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  muted: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  border: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  text: v.optional(v.pipe(v.string(), v.regex(HEX))),
+  base: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  muted: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  border: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  text: v.optional(v.pipe(v.string(), v.regex(COLOR))),
   material: v.optional(v.picklist(['solid', 'glass'])),
 })
 
 const gradientSchema = v.strictObject({
-  from: v.optional(v.pipe(v.string(), v.regex(HEX))),
-  to: v.optional(v.pipe(v.string(), v.regex(HEX))),
+  from: v.optional(v.pipe(v.string(), v.regex(COLOR))),
+  to: v.optional(v.pipe(v.string(), v.regex(COLOR))),
   angle: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(360))),
 })
 
@@ -117,4 +130,4 @@ export function validateThemeDoc(input: unknown): ValidationResult {
   }
 }
 
-export { SAFE_NAME, HEX }
+export { SAFE_NAME, HEX, COLOR }

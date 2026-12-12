@@ -17,7 +17,7 @@ const messages = ref<Msg[]>([
   {
     role: 'assistant',
     key: 'pp.chat.m3',
-    code: '--ui-primary: #3b82f6;\n--ui-radius: 14px;',
+    code: '--ui-primary: hsl(217 91% 60%);\n--ui-radius: 14px;',
   },
 ])
 const input = ref('')

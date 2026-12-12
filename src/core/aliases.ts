@@ -6,7 +6,7 @@
 // tinted surfaces, text ladder and hue-tinted shadows as the component gallery.
 
 import { resolveDoc, type ThemeDoc } from './ir'
-import { deriveTheme } from './theme-derive'
+import { deriveTheme, hslifyVars } from './theme-derive'
 import { mixOklab } from './color'
 
 function cssBlock(selector: string, vars: Record<string, string>): string {
@@ -24,7 +24,7 @@ export function appAliasVars(doc: ThemeDoc, dark = false): Record<string, string
   const active = vars['--ui-primary-active'] ?? primary
   const deep = mixOklab(active, '#000000', 0.35)
 
-  return {
+  return hslifyVars({
     '--app-primary': primary,
     '--app-primary-text': vars['--ui-primary-text'],
     '--app-on-primary': vars['--ui-on-primary'],
@@ -79,7 +79,7 @@ export function appAliasVars(doc: ThemeDoc, dark = false): Record<string, string
     '--app-text-muted': vars['--ui-text-muted'],
     '--app-text-subtle': vars['--ui-text-subtle'],
     '--app-text-disabled': vars['--ui-text-disabled'],
-  }
+  })
 }
 
 /**

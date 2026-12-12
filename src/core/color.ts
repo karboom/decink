@@ -4,7 +4,10 @@
 // dozens of hexes: a lightness ladder keeps hue and chroma coherent, which is
 // what separates a designed palette from a pile of random Tailwind colors.
 
-import { parseHex } from './contrast'
+import { formatHsl, parseColor } from './contrast'
+
+// Every function here takes any color notation the IR accepts — `hsl()`,
+// `rgb()` or hex — so the seed format never leaks into the math.
 
 export interface Oklch {
   l: number
@@ -75,7 +78,7 @@ function labToRgb(L: number, a: number, b: number): [number, number, number] | n
 }
 
 export function hexToOklch(hex: string): Oklch {
-  const rgb = parseHex(hex) ?? { r: 0, g: 0, b: 0 }
+  const rgb = parseColor(hex) ?? { r: 0, g: 0, b: 0 }
   const { L, a, b } = rgbToLab(rgb.r, rgb.g, rgb.b)
   const c = Math.hypot(a, b)
   const h = c < 1e-6 ? 0 : ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360
@@ -104,7 +107,7 @@ export function oklchToHex({ l, c, h }: Oklch): string {
 }
 
 export function hexToLab(hex: string): Lab {
-  const rgb = parseHex(hex) ?? { r: 0, g: 0, b: 0 }
+  const rgb = parseColor(hex) ?? { r: 0, g: 0, b: 0 }
   return rgbToLab(rgb.r, rgb.g, rgb.b)
 }
 
@@ -140,9 +143,8 @@ export function withLightness(hex: string, l: number): string {
 }
 
 export function withAlpha(hex: string, alpha: number): string {
-  const rgb = parseHex(hex) ?? { r: 0, g: 0, b: 0 }
-  const a = Math.min(1, Math.max(0, alpha))
-  return `rgb(${rgb.r} ${rgb.g} ${rgb.b} / ${Number(a.toFixed(3))})`
+  const rgb = parseColor(hex) ?? { r: 0, g: 0, b: 0 }
+  return formatHsl(rgb, Math.min(1, Math.max(0, alpha)))
 }
 
 export const RAMP_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const

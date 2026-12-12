@@ -12,7 +12,7 @@ import {
   type ShadowScale,
   type ThemeDoc,
 } from './ir'
-import { contrastRatio, ensureContrast } from './contrast'
+import { contrastRatio, ensureContrast, toHsl } from './contrast'
 import { hexToOklch, mixOklab, oklchToHex, ramp, tintWith, withAlpha, type Ramp } from './color'
 
 export type Mode = 'light' | 'dark'
@@ -219,8 +219,8 @@ export function deriveTheme(docInput: ThemeDoc, mode: Mode = 'light'): DerivedTh
   const t = doc.typography ?? {}
   const r = doc.radius ?? {}
 
-  const primarySeed = c.primary ?? '#3b82f6'
-  const neutralSeed = c.neutral ?? '#64748b'
+  const primarySeed = c.primary ?? 'hsl(217 91% 60%)'
+  const neutralSeed = c.neutral ?? 'hsl(215 16% 47%)'
 
   // Neutrals carry a whisper of the brand hue; pure gray is the tell of a
   // default palette. Achromatic seeds (Swiss) stay almost pure.
@@ -324,7 +324,23 @@ export function deriveTheme(docInput: ThemeDoc, mode: Mode = 'light'): DerivedTh
   const overrides = doc.tokens?.[mode]
   if (overrides) Object.assign(vars, overrides)
 
-  return { mode, vars, neutral, primary, shadows, surfaceBg: surface.bg }
+  return { mode, vars: hslifyVars(vars), neutral, primary, shadows, surfaceBg: surface.bg }
+}
+
+/** Any color literal inside a token value — hex, rgb(), hsl(). */
+const COLOR_IN_VALUE = /#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|hsla?\([^()]*\)/g
+
+/**
+ * Re-express every color in the token set as hsl(), the IR's default notation.
+ * Shadow strings, `color-mix()` arguments and gradients are rewritten in place,
+ * so the preview, the exported CSS and theme.json all read in hsl.
+ */
+export function hslifyVars(vars: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(vars)) {
+    out[key] = value.replace(COLOR_IN_VALUE, (match) => toHsl(match) ?? match)
+  }
+  return out
 }
 
 export function themeVars(doc: ThemeDoc, mode: Mode = 'light'): Record<string, string> {
