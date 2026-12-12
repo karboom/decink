@@ -1,4 +1,14 @@
 .aider*
 .idea
+*.env
+.env
+.env.*
 node_modules
 dist
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/styles/_data
+docs/zh/styles/_data
+docs/_data
+docs/zh/_data
+.codegraph
