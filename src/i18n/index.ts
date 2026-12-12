@@ -184,6 +184,9 @@ const zh: Dict = {
   'pp.custom.errTitle': '页面模板编译失败',
   'pp.custom.errHint': '已保留上一版模板；把下面的错误交给 AI 自动修复，或手动调整源码。',
   'pp.custom.scriptNote': '出于沙箱安全，生成页仅支持模板与样式，<script> 部分已忽略。',
+  'pp.crash.title': '该页面渲染时抛出异常',
+  'pp.crash.hint': '沙箱已拦截错误，切换视图不会失效；修好模板后点「重新挂载」即可重来。',
+  'pp.crash.retry': '重新挂载',
 
   'settings.title': 'AI 端点设置 · OpenAI 兼容',
   'settings.close': '关闭',
@@ -711,6 +714,9 @@ const en: Dict = {
   'pp.custom.errTitle': 'The page template failed to compile',
   'pp.custom.errHint': 'The previous version is kept. Let the AI auto-fix this error, or edit the template manually.',
   'pp.custom.scriptNote': 'For sandbox safety generated pages support template and style only — the <script> block was ignored.',
+  'pp.crash.title': 'This page threw while rendering',
+  'pp.crash.hint': 'The sandbox caught the error, so switching views still works. Fix the template and hit "Remount" to try again.',
+  'pp.crash.retry': 'Remount',
 
   'settings.title': 'AI endpoint · OpenAI-compatible',
   'settings.close': 'Close',

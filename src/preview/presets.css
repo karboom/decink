@@ -448,3 +448,32 @@
   background: var(--app-surface-2); border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm, 4px); padding: 6px 10px;
 }
+
+/* Render-error overlay (RenderBoundary): covers the broken branch instead of
+   unmounting it, so reporting a crash cannot trigger a crash while unmounting. */
+.pp-crash {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 6px; padding: 32px 36px;
+  background: color-mix(in srgb, var(--app-bg) 94%, transparent);
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 13px;
+}
+.pp-crash strong { font-size: 15px; font-weight: 650; color: var(--app-danger); }
+.pp-crash p { margin: 0; color: var(--app-text-muted); font-size: 12.5px; max-width: 520px; line-height: 1.7; }
+.pp-crash pre {
+  margin: 8px 0 0; padding: 10px 12px; max-width: 100%; overflow: auto; max-height: 26vh;
+  background: color-mix(in srgb, var(--app-text) 6%, transparent);
+  border-radius: var(--app-radius-sm, 4px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 1.6; white-space: pre-wrap;
+}
+.pp-crash__retry {
+  margin-top: 10px; padding: 7px 14px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--app-primary) 45%, transparent);
+  background: var(--app-primary-soft, color-mix(in srgb, var(--app-primary) 12%, transparent));
+  color: var(--app-primary);
+  border-radius: var(--app-radius, 8px);
+  font: inherit; font-size: 12.5px; font-weight: 600;
+}
