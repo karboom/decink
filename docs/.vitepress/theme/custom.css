@@ -1,0 +1,751 @@
+/* ---------------------------------------------------------------------------
+   Landing page (layout: page). Everything below is scoped to `.dxl`, so the
+   documentation pages keep VitePress' own typography untouched.
+   The `.dx-*` blocks style the generated fragments (frameworks / tiles /
+   exports); they are only ever used inside the landing page.
+   --------------------------------------------------------------------------- */
+
+.dxl {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 96px;
+}
+
+@media (min-width: 768px) {
+  .dxl {
+    padding: 56px 64px 120px;
+  }
+}
+
+/* --------------------------------------------------------------- nav action */
+
+/* VitePress nav items take no class or variant, so the primary action is
+   selected by its href. Both desktop and the mobile screen menu are covered. */
+/* Outline rather than fill: still the only framed element in the bar, but it no
+   longer competes with the content. The box is pinned because nav links inherit
+   `line-height: var(--vp-nav-height)` (64px) and stretch to the bar. */
+.VPNavBarMenuLink[href$='/studio/'] {
+  align-self: center;
+  height: 34px;
+  line-height: 1.2;
+  margin-left: 8px;
+  padding: 0 13px;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.VPNavBarMenuLink[href$='/studio/']:hover {
+  border-color: var(--vp-c-brand-2);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-2);
+}
+
+/* Drawer rows are edge to edge; no fill here either, just the accent colour. */
+.VPNavScreenMenuLink[href$='/studio/'] {
+  margin-top: 10px;
+  border: 0;
+  padding-inline: 0;
+  background: transparent;
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+
+.VPNavScreenMenuLink[href$='/studio/']:hover {
+  background: transparent;
+  color: var(--vp-c-brand-2);
+}
+
+/* ------------------------------------------------------------------- type */
+
+.dxl-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-3);
+}
+
+.dxl-h1 {
+  margin: 14px 0 0;
+  font-size: clamp(34px, 4.4vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.dxl-h1 em {
+  font-style: normal;
+  color: var(--vp-c-brand-1);
+}
+
+.dxl-h2 {
+  margin: 8px 0 0;
+  font-size: clamp(23px, 2.3vw, 29px);
+  line-height: 1.22;
+  letter-spacing: -0.022em;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+  text-wrap: balance;
+}
+
+.dxl-lead {
+  margin: 20px 0 0;
+  max-width: 42ch;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.dxl-text {
+  margin: 12px 0 0;
+  max-width: 76ch;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+.dxl-note {
+  margin: 10px 0 0;
+  max-width: 76ch;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--vp-c-text-3);
+}
+
+.dxl-section {
+  margin-top: 88px;
+}
+
+.dxl > .dxl-section:first-child {
+  margin-top: 0;
+}
+
+/* Section headers are centred; the grids below stay full width. */
+.dxl-section > .dxl-h2,
+.dxl-section > .dxl-text {
+  text-align: center;
+}
+
+.dxl-section > .dxl-text {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ------------------------------------------------------------------ hero */
+
+/* Hero: centred copy over a generated wash (the 18 accents, sorted by hue and
+   blurred). The mask fades it out before it reaches the first section, so no
+   hard edge and no scrim element is needed. */
+/* The hero section spans the viewport; only its copy is held to the content
+   column. That lets the wash bleed edge to edge without a 100vw hack (which
+   would add the scrollbar width and cause horizontal overflow). */
+.dxl-hero {
+  position: relative;
+  padding: 84px 0 56px;
+  text-align: left;
+  isolation: isolate;
+}
+
+/* A 56px token grid plus one brand-tinted glow, masked so it fades before the
+   copy. No image asset, no multi-hue wash: it should read as a design
+   instrument, and it has to work in both themes without a scrim. */
+.dxl-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--vp-c-divider) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--vp-c-divider) 1px, transparent 1px),
+    radial-gradient(58% 64% at 78% -6%, var(--vp-c-brand-soft), transparent 72%);
+  background-size:
+    56px 56px,
+    56px 56px,
+    100% 100%;
+  background-position: center top;
+  opacity: 0.85;
+  -webkit-mask-image: radial-gradient(74% 80% at 58% 32%, #000 24%, transparent 88%);
+  mask-image: radial-gradient(74% 80% at 58% 32%, #000 24%, transparent 88%);
+}
+
+.dark .dxl-hero__bg {
+  opacity: 0.6;
+}
+
+.dxl-hero__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (min-width: 768px) {
+  .dxl-hero__inner {
+    padding: 0 64px;
+  }
+}
+
+.dxl-hero__copy {
+  max-width: 620px;
+}
+
+.dxl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 26px 0 0;
+}
+
+.dxl-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 17px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.dxl-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.dxl-btn--brand {
+  border-color: transparent;
+  background: var(--vp-c-brand-3);
+  color: #fff;
+}
+
+.dxl-btn--brand:hover {
+  background: var(--vp-c-brand-2);
+  color: #fff;
+}
+
+.dxl-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 26px 0 0;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+}
+
+.dxl-stats strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+
+
+/* --------------------------------------------------------- framework cards */
+
+.dx-fw {
+  display: grid;
+  grid-template-columns: repeat(var(--dx-cols, 3), minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0 0;
+  max-width: calc(var(--dx-cols, 3) * 392px);
+}
+
+@media (max-width: 900px) {
+  .dx-fw {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .dx-fw {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dx-fw__item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+
+.dx-fw__item.is-planned {
+  opacity: 0.72;
+}
+
+.dx-fw__logo {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 9px;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+}
+
+.dx-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.dx-fw__monogram {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--vp-c-text-2);
+}
+
+.dx-fw__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-right: 52px;
+}
+
+.dx-fw__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.dx-fw__meta {
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+
+.dx-fw__vocab {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--vp-c-text-3);
+}
+
+.dx-fw__status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 1px 7px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-3);
+}
+
+.is-live .dx-fw__status {
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-2);
+}
+
+h3.dx-fw__group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--vp-c-text-1);
+}
+
+.dx-fw__group-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 7px;
+  background: var(--vp-c-bg);
+}
+
+.dx-fw__group-summary {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--vp-c-text-3);
+}
+
+/* -------------------------------------------------------------- style grid */
+
+h3.dx-family {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 34px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.dx-family__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.dx-family__desc {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--vp-c-text-3);
+}
+
+.dx-styles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+}
+
+@media (max-width: 1100px) {
+  .dx-styles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .dx-styles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .dx-styles {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dx-style {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.18s,
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+
+a.dx-style:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px -14px rgb(0 0 0 / 0.45);
+}
+
+.dx-style.is-soon {
+  opacity: 0.66;
+}
+
+/* The specimen: every value is a token the preset derives itself. */
+.dx-spec {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--dx-gap) * 0.55);
+  min-height: 96px;
+  padding: var(--dx-pad);
+  border: var(--dx-bw) var(--dx-bs) var(--dx-border);
+  border-radius: var(--dx-radius);
+  background: var(--dx-bg);
+  box-shadow: var(--dx-shadow);
+  overflow: hidden;
+}
+
+.dx-spec__title {
+  font-family: var(--dx-font);
+  font-size: 21px;
+  font-weight: var(--dx-weight);
+  letter-spacing: var(--dx-tracking);
+  line-height: 1.05;
+  color: var(--dx-fg);
+}
+
+.dx-spec__line {
+  height: 5px;
+  border-radius: calc(var(--dx-radius) * 0.4);
+  background: var(--dx-muted);
+  opacity: 0.34;
+}
+
+.dx-spec__line.is-half {
+  width: 58%;
+}
+
+.dx-spec__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.dx-spec__btn {
+  font-family: var(--dx-font);
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: calc(var(--dx-radius) * 0.55);
+  background: var(--dx-primary);
+  color: var(--dx-on-primary);
+}
+
+.dx-spec__chip {
+  font-family: var(--dx-font);
+  font-size: 8.5px;
+  line-height: 1;
+  padding: 3px 5px;
+  border: 1px solid var(--dx-border);
+  border-radius: calc(var(--dx-radius) * 0.3);
+  color: var(--dx-muted);
+  text-transform: var(--dx-transform);
+  letter-spacing: var(--dx-label);
+}
+
+.dx-style__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dx-style__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--vp-c-text-1);
+}
+
+.dx-style__era {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-3);
+}
+
+.dx-style__mood {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dx-style__badge {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  padding: 1px 6px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  background: var(--vp-c-bg);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-3);
+}
+
+/* ------------------------------------------------------------------ steps */
+
+.dxl-steps {
+  counter-reset: dx-step;
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dxl-steps > li {
+  counter-increment: dx-step;
+  position: relative;
+  padding: 14px 16px 14px 48px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.dxl-steps > li strong {
+  color: var(--vp-c-text-1);
+}
+
+.dxl-steps > li::before {
+  content: counter(dx-step);
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--vp-c-brand-3);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 21px;
+  text-align: center;
+}
+
+@media (min-width: 960px) {
+  .dxl-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dxl-steps > li {
+    padding: 48px 15px 15px;
+  }
+}
+
+/* ---------------------------------------------------------- export cards */
+
+.dx-exports {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0 0;
+}
+
+@media (max-width: 900px) {
+  .dx-exports {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .dx-exports {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dx-export {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+
+.dx-export__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.dx-export__size {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--vp-c-brand-1);
+}
+
+.dx-export__desc {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
+}
+
+/* ------------------------------------------------------------------ table */
+
+.dxl-table {
+  width: 100%;
+  margin: 22px 0 0;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.dxl-table th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--vp-c-text-3);
+}
+
+.dxl-table th:first-child {
+  border-top-left-radius: 10px;
+}
+
+.dxl-table th:last-child {
+  border-top-right-radius: 10px;
+}
+
+.dxl-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  vertical-align: top;
+  color: var(--vp-c-text-2);
+}
+
+.dxl-table tr td:first-child {
+  color: var(--vp-c-text-1);
+}
+
+/* -------------------------------------------------------------------- FAQ */
+
+.dxl-faq {
+  display: grid;
+  gap: 20px 32px;
+  margin: 24px 0 0;
+}
+
+@media (min-width: 900px) {
+  .dxl-faq {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dxl-faq h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--vp-c-text-1);
+}
+
+.dxl-faq p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--vp-c-text-2);
+}

@@ -1,0 +1,26 @@
+# decink
+
+> decink is an AI UI theme designer: natural language is turned into a framework-agnostic
+> design-token document (`ThemeDoc`), then compiled deterministically into a Nuxt UI v4 or
+> Element Plus theme. A style is declared as 8 bounded axes — corner radius, stroke,
+> elevation character, shadow scale, surface material, density, type, motion — and the
+> semantic tokens are computed from those seeds in code, not written by the model.
+
+License: Apache-2.0. Version: 0.1.0 (MVP). Studio: https://decink.karboom.me/studio/
+
+## Design styles
+
+- [Design styles — overview](https://decink.karboom.me/styles/): the 18 styles, the three families (movement / design system / trend) and the distinction between them: where the constraint comes from.
+- [Swiss International Style](https://decink.karboom.me/styles/swiss/): subtractive recipe — 2px radius, 1px solid stroke, flat elevation, no shadow, compact density, tight headings with wide-tracked uppercase labels, 140ms linear motion.
+- [Glassmorphism](https://decink.karboom.me/styles/glass/): translucent material + background blur, 20px radius, lg soft shadow, aura 0.68/0.52, airy density, 262→221 gradient; documents why contrast cannot be guaranteed in the token layer alone.
+
+## Chinese (zh-CN)
+
+- [设计风格总览](https://decink.karboom.me/zh/styles/)
+- [瑞士国际主义](https://decink.karboom.me/zh/styles/swiss/)
+- [玻璃拟态](https://decink.karboom.me/zh/styles/glass/)
+
+## Machine-readable
+
+Every page is also available as raw Markdown by appending `.md` to its URL, e.g.
+https://decink.karboom.me/styles/swiss.md

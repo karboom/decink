@@ -1,0 +1,66 @@
+# decink — https://decink.karboom.me
+# Static site on object storage. Crawlable HTML, plus a Markdown + llms.txt mirror
+# for retrieval-augmented assistants.
+
+User-agent: *
+Allow: /
+Disallow: /studio/assets/
+
+# Search crawlers that feed answer engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Answer-engine crawlers, listed explicitly so a later blanket `User-agent: *`
+# rule cannot silently lock them out.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: YiSpider
+Allow: /
+
+Sitemap: https://decink.karboom.me/sitemap.xml
