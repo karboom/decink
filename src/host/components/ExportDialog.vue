@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { getAdapter } from '../../adapter'
 import { state, sparse } from '../store'
-import { t } from '../../i18n'
+import { has, t } from '../../i18n'
 import { createZip } from '../zip'
 import Icon from './Icon.vue'
 
@@ -23,14 +23,41 @@ const contents = computed(() => ({
 
 const active = computed(() => contents.value[tab.value])
 
-// The config output is an app config for Nuxt UI, but a runtime SCSS override
-// for Element Plus, so name the file accordingly.
-const configFile = computed(() => (adapter.id === 'element' ? 'theme.scss' : 'app.config.ts'))
+// Each adapter names its own config payload (app.config.ts, theme.scss,
+// globals.css, a token module…), so this dialog stays framework-agnostic.
+const configFile = computed(() => compiled.value.configFile ?? 'app.config.ts')
+
+// A prompt + every exported file, so the user can paste the whole bundle into
+// an AI assistant (Cursor, Claude, …) and have it wire the theme into a project.
+const aiPayload = computed(() => {
+  const key = `export.ai.steps.${adapter.id}`
+  const steps = has(key) ? t(key) : t('export.ai.steps.generic')
+  const prompt = [
+    t('export.ai.intro', { framework: adapter.capabilities.label }),
+    steps,
+    t('export.ai.outro'),
+  ].join('\n\n')
+
+  const blocks = [
+    `===== theme.json =====\n${contents.value.json.trimEnd()}`,
+    `===== main.css =====\n${contents.value.css.trimEnd()}`,
+  ]
+  if (contents.value.config) {
+    blocks.push(`===== ${configFile.value} =====\n${contents.value.config.trimEnd()}`)
+  }
+  return `${prompt}\n\n${blocks.join('\n\n')}\n`
+})
 
 async function copy() {
   await navigator.clipboard.writeText(active.value)
   copied.value = tab.value
   setTimeout(() => (copied.value = ''), 1200)
+}
+
+async function sendToAi() {
+  await navigator.clipboard.writeText(aiPayload.value)
+  copied.value = 'ai'
+  setTimeout(() => (copied.value = ''), 1600)
 }
 
 function saveBlob(blob: Blob, name: string) {
@@ -82,6 +109,7 @@ function downloadAll() {
 
       <div class="dialog__foot">
         <button class="mini-btn" @click="copy">{{ copied === tab ? t('export.copied') : t('export.copy') }}</button>
+        <button class="mini-btn" @click="sendToAi">{{ copied === 'ai' ? t('export.sentAi') : t('export.sendAi') }}</button>
         <span class="spacer" />
         <button class="mini-btn" @click="download">{{ t('export.download') }} {{ tab === 'config' ? configFile : 'theme.' + tab }}</button>
         <button class="primary-btn" @click="downloadAll">{{ t('export.bundle') }}</button>

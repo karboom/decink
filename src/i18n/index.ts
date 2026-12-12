@@ -220,6 +220,13 @@ const zh: Dict = {
   'export.copied': '已复制',
   'export.download': '下载',
   'export.bundle': '打包下载',
+  'export.sendAi': '发送给 AI',
+  'export.sentAi': '已复制，可粘贴给 AI',
+  'export.ai.intro': '你是一名资深前端工程师。下面是从 decink 主题设计器导出的 {framework} 主题文件，包含设计令牌、CSS 变量与框架配置。请把这些文件集成到我的项目中。',
+  'export.ai.steps.nuxtui': '1. theme.json：设计令牌源，放到项目根目录，方便后续继续调整。\n2. main.css：将其中 :root / .dark 的 CSS 变量覆盖合并进项目的全局样式（如 app/assets/css/main.css）。\n3. app.config.ts：把 ui.theme 等配置合并进已有的 app.config.ts，不要覆盖无关配置。',
+  'export.ai.steps.element': '1. theme.json：设计令牌源，放到项目根目录，方便后续继续调整。\n2. main.css：将其中 :root / .dark 的 --el-* 变量覆盖贴进项目全局样式。\n3. theme.scss：运行期覆盖方案；如需构建期 SCSS，可使用其中的 @forward ... with (...) 片段。',
+  'export.ai.steps.generic': '1. theme.json：设计令牌源，放到项目根目录，方便后续继续调整。\n2. main.css：把其中 :root / .dark 的 CSS 变量覆盖合并进项目的全局样式。\n3. 配置文件：按文件名提示（如 globals.css / theme.prime.ts / theme.antd.ts）接入对应的主题入口，不要覆盖无关配置。',
+  'export.ai.outro': '完成后请说明每个文件的放置位置，并给出可直接粘贴的完整代码。以下是文件内容：',
 
   'side.config': '主题配置',
   'side.ai': 'AI 对话',
@@ -752,6 +759,13 @@ const en: Dict = {
   'export.copied': 'Copied',
   'export.download': 'Download',
   'export.bundle': 'Download .zip',
+  'export.sendAi': 'Send to AI',
+  'export.sentAi': 'Copied — paste into your AI',
+  'export.ai.intro': 'You are a senior front-end engineer. Below are theme files exported from the decink theme designer for {framework}, including design tokens, CSS variables, and framework config. Please integrate them into my project.',
+  'export.ai.steps.nuxtui': '1. theme.json: the design-token source; place it at the project root for future tweaks.\n2. main.css: merge the :root / .dark CSS variable overrides into the project\'s global stylesheet (e.g. app/assets/css/main.css).\n3. app.config.ts: merge the ui.theme config into the existing app.config.ts without clobbering unrelated settings.',
+  'export.ai.steps.element': '1. theme.json: the design-token source; place it at the project root for future tweaks.\n2. main.css: paste the :root / .dark --el-* variable overrides into the project\'s global stylesheet.\n3. theme.scss: the runtime override approach; for build-time SCSS, use the @forward ... with (...) snippet inside.',
+  'export.ai.steps.generic': '1. theme.json: the design-token source; place it at the project root for future tweaks.\n2. main.css: merge the :root / .dark CSS variable overrides into the project global stylesheet.\n3. Config file: wire it into the entry the filename implies (globals.css / theme.prime.ts / theme.antd.ts) without clobbering unrelated settings.',
+  'export.ai.outro': 'Afterwards, explain where each file goes and provide complete, paste-ready code. The file contents follow:',
 
   // control labels (fallback to descriptor label for zh)
   'control.colors.primary': 'Primary color',
