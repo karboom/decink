@@ -1,12 +1,16 @@
 # decink
 
-> decink is an AI UI theme designer: natural language is turned into a framework-agnostic
-> design-token document (`ThemeDoc`), then compiled deterministically into a Nuxt UI v4 or
-> Element Plus theme. A style is declared as 8 bounded axes — corner radius, stroke,
-> elevation character, shadow scale, surface material, density, type, motion — and the
-> semantic tokens are computed from those seeds in code, not written by the model.
+> decink is an AI UI theme designer. You describe the interface style you want, and the
+> change is recorded in a framework-agnostic design-token document (`ThemeDoc`), which
+> then compiles into a theme for the framework you use: Nuxt UI v4, Element Plus v2,
+> PrimeVue v4, TDesign Vue Next, shadcn-vue and Ant Design Vue on Vue, plus shadcn/ui
+> and Ant Design v5 sandboxes on React. A style is declared as 8 axes (corner radius,
+> stroke, elevation character, shadow scale, surface material, density, type, motion),
+> and the semantic tokens are computed from those seeds in code rather than written
+> by the model.
 
-License: Apache-2.0. Version: 0.1.0 (MVP). Studio: https://decink.karboom.me/studio/
+License: Apache-2.0. Version: 0.1.0 (MVP). Repository: https://github.com/karboom/decink
+Studio: https://decink.karboom.me/studio/
 
 ## Design styles
 

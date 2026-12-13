@@ -17,8 +17,10 @@ const REPO = process.env.DECINK_REPO ?? 'https://github.com/karboom/decink'
 
 const AVATAR = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23171a1f'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.7'%3E%3Crect x='5.5' y='5.5' width='5' height='5' rx='1.2'/%3E%3Crect x='13.5' y='5.5' width='5' height='5' rx='1.2'/%3E%3Crect x='5.5' y='13.5' width='5' height='5' rx='1.2'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1.2'/%3E%3C/g%3E%3C/svg%3E`
 
-const TAGLINE_EN = 'Turn design styles into executable, auditable design tokens.'
-const TAGLINE_ZH = '把设计风格翻译成可执行、可审计的设计令牌。'
+// Leads with what the tool is and how it is used; the style catalogue is a
+// feature of it, not its definition.
+const TAGLINE_EN = 'An AI UI theme designer. Describe the interface style you want, and decink turns it into a theme for the framework you already use.'
+const TAGLINE_ZH = 'AI UI 主题设计器。描述你想要的界面风格，decink 把它变成你正在使用的框架的主题。'
 
 /** `/styles/swiss/index.md` → `/styles/swiss/`; `index.md` → `/`. */
 function routeOf(relativePath: string): string {
@@ -36,7 +38,7 @@ function localizedRoutes(relativePath: string) {
 export default defineConfig({
   title: 'decink',
   titleTemplate: ':title · decink',
-  description: `${TAGLINE_EN} A framework-agnostic design-token layer between a prompt and Nuxt UI / Element Plus themes.`,
+  description: `${TAGLINE_EN} Changes are recorded in a framework-agnostic token document, then compiled into Nuxt UI, Element Plus, PrimeVue, TDesign, shadcn and Ant Design Vue themes.`,
   lang: 'en-US',
   // Directory-style URLs: `docs/styles/swiss/index.md` → `/styles/swiss/` on OSS
   // with "sub-directory index" enabled. No rewrites needed, no `.html` in links.
@@ -62,7 +64,7 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       title: 'decink',
-      description: `${TAGLINE_EN} A framework-agnostic design-token layer between a prompt and Nuxt UI / Element Plus themes.`,
+      description: `${TAGLINE_EN} Changes are recorded in a framework-agnostic token document, then compiled into Nuxt UI, Element Plus, PrimeVue, TDesign, shadcn and Ant Design Vue themes.`,
       themeConfig: {
         nav: [
           { text: 'Styles', link: '/styles/' },
@@ -88,7 +90,7 @@ export default defineConfig({
       label: '简体中文',
       lang: 'zh-CN',
       title: 'decink',
-      description: `${TAGLINE_ZH} 在提示词与 Nuxt UI / Element Plus 主题之间的框架无关设计令牌层。`,
+      description: `${TAGLINE_ZH} 改动写进一份框架无关的令牌文档，再编译成 Nuxt UI、Element Plus、PrimeVue、TDesign、shadcn 和 Ant Design Vue 主题。`,
       themeConfig: {
         nav: [
           { text: '设计风格', link: '/zh/styles/' },
@@ -112,6 +114,13 @@ export default defineConfig({
   },
   themeConfig: {
     siteTitle: 'decink',
+    // The 2x2 token mark, same artwork as the favicon. Two files instead of one
+    // because the tile is near-black: on the dark navbar it would lose its edge,
+    // so the dark variant adds a hairline outline.
+    logo: {
+      light: { src: '/logo.svg', alt: 'decink' },
+      dark: { src: '/logo-dark.svg', alt: 'decink' },
+    },
     outline: { level: [2, 3], label: 'On this page' },
     // Rendered in the right-hand cluster, after the appearance toggle, in both
     // themes — a nav item cannot be pushed to that edge.
@@ -176,7 +185,7 @@ export default defineConfig({
             operatingSystem: 'Web',
             url: `${HOST}/studio/`,
             description:
-              'An AI UI theme designer: natural language is turned into a framework-agnostic design-token document, then compiled deterministically into Nuxt UI and Element Plus themes.',
+              'An AI UI theme designer. A description in natural language becomes a framework-agnostic token document, which then compiles into themes for eight Vue and React UI frameworks: Nuxt UI, Element Plus, PrimeVue, TDesign, shadcn and Ant Design.',
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             ...(REPO ? { codeRepository: REPO } : {}),
             license: 'https://www.apache.org/licenses/LICENSE-2.0',
