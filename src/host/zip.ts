@@ -35,8 +35,10 @@ const DOS_DATE = 0x0021
 
 /** Build a `.zip` Blob containing the given text files (stored, uncompressed). */
 export function createZip(entries: ZipEntry[]): Blob {
+  // `Uint8Array<ArrayBuffer>`, not the default `Uint8Array<ArrayBufferLike>`:
+  // `BlobPart` rejects a view whose buffer could be a `SharedArrayBuffer`.
   const parts: BlobPart[] = []
-  const central: Uint8Array[] = []
+  const central: Uint8Array<ArrayBuffer>[] = []
   let offset = 0
 
   for (const entry of entries) {
