@@ -9,6 +9,9 @@ const docsRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** Canonical origin. Every absolute URL in the site is derived from this. */
 const HOST = 'https://decink.karboom.me'
 
+/** Also read by `localeScript`, so the redirect cannot drift from the mount point. */
+const BASE = '/'
+
 /**
  * Repository URL, used for the nav link, `sameAs` (entity disambiguation) and
  * `codeRepository`. Override with DECINK_REPO if the repository lives elsewhere.
@@ -35,7 +38,41 @@ function localizedRoutes(relativePath: string) {
   return { isZh, en, zh }
 }
 
+/**
+ * Locale auto-detection, inlined in <head> so it runs before the first paint and
+ * nobody sees the wrong language for a frame.
+ *
+ * Rules, in order:
+ *  - only the site root (`/` or `/index.html`) may redirect; a deep link stays
+ *    where it points, and the hreflang alternates added in `transformHead`
+ *    already cover search traffic;
+ *  - a visible choice beats detection: landing on any `/zh/` page records `zh`,
+ *    any other content page records `en`, and `?lang=zh|en` overrides both;
+ *  - with nothing recorded, `navigator.language` decides: `zh*` goes to `/zh/`,
+ *    every other locale stays on the English root.
+ */
+function localeScript(): string {
+  return `!(function(){try{
+  var KEY='decink.lang', ROOT='${BASE}', ZH='${BASE}zh/'
+  // Trailing index.html is the same page, and directory-style paths such as
+  // /styles/ are never the entry page.
+  var path=location.pathname.replace(/index\\.html?$/,'')
+  var isZh=path.indexOf(ZH)===0
+  var isRoot=!isZh&&path===ROOT
+  var pin=new URLSearchParams(location.search).get('lang')
+  var choice=(pin==='zh'||pin==='en')?pin:(isZh?'zh':(!isRoot?'en':null))
+  try{
+    if(choice)localStorage.setItem(KEY,choice)
+    else choice=localStorage.getItem(KEY)
+  }catch(e){/* private mode: fall through to detection */}
+  if(!isRoot||choice==='en')return
+  var langs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language]).join(',').toLowerCase()
+  if(choice==='zh'||!choice&&/(^|,)zh/.test(langs))location.replace(ZH+location.search+location.hash)
+}catch(e){/* a redirect must never break the page */}})()`
+}
+
 export default defineConfig({
+  base: BASE,
   title: 'decink',
   titleTemplate: ':title · decink',
   description: `${TAGLINE_EN} Changes are recorded in a framework-agnostic token document, then compiled into Nuxt UI, Element Plus, PrimeVue, TDesign, shadcn and Ant Design Vue themes.`,
@@ -53,6 +90,8 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: AVATAR }],
     ['meta', { name: 'theme-color', content: '#171a1f' }],
     ['meta', { name: 'author', content: 'decink' }],
+    // Must be first-class in <head>: it moves the visitor before any content renders.
+    ['script', {}, localeScript()],
   ],
   markdown: {
     theme: { light: 'github-light', dark: 'github-dark' },
@@ -66,6 +105,11 @@ export default defineConfig({
       title: 'decink',
       description: `${TAGLINE_EN} Changes are recorded in a framework-agnostic token document, then compiled into Nuxt UI, Element Plus, PrimeVue, TDesign, shadcn and Ant Design Vue themes.`,
       themeConfig: {
+        outline: { level: [2, 3], label: 'On this page' },
+        footer: {
+          message: 'Apache-2.0 · Product names, logos and brands belong to their respective owners.',
+          copyright: '© decink',
+        },
         nav: [
           { text: 'Styles', link: '/styles/' },
           // Styled as a button in custom.css — this is the primary action.
@@ -92,6 +136,11 @@ export default defineConfig({
       title: 'decink',
       description: `${TAGLINE_ZH} 改动写进一份框架无关的令牌文档，再编译成 Nuxt UI、Element Plus、PrimeVue、TDesign、shadcn 和 Ant Design Vue 主题。`,
       themeConfig: {
+        outline: { level: [2, 3], label: '本页目录' },
+        footer: {
+          message: 'Apache-2.0 · 产品名称、徽标与品牌归各自所有者所有。',
+          copyright: '© decink',
+        },
         nav: [
           { text: '设计风格', link: '/zh/styles/' },
           { text: '打开 Studio', link: '/studio/' },
@@ -121,14 +170,9 @@ export default defineConfig({
       light: { src: '/logo.svg', alt: 'decink' },
       dark: { src: '/logo-dark.svg', alt: 'decink' },
     },
-    outline: { level: [2, 3], label: 'On this page' },
     // Rendered in the right-hand cluster, after the appearance toggle, in both
     // themes — a nav item cannot be pushed to that edge.
     socialLinks: [{ icon: 'github', link: REPO }],
-    footer: {
-      message: 'Apache-2.0 · Product names, logos and brands belong to their respective owners.',
-      copyright: '© decink',
-    },
   },
   vite: {
     plugins: [themeData(docsRoot)],

@@ -11,6 +11,9 @@
 
 License: Apache-2.0. Version: 0.1.0 (MVP). Repository: https://github.com/karboom/decink
 Studio: https://decink.karboom.me/studio/
+Documentation (English, default): https://decink.karboom.me/
+Documentation (简体中文): https://decink.karboom.me/zh/
+README (简体中文): https://github.com/karboom/decink/blob/main/README.zh-CN.md
 
 ## Design styles
 
@@ -20,6 +23,10 @@ Studio: https://decink.karboom.me/studio/
 
 ## Chinese (zh-CN)
 
+Every page below has a Chinese counterpart under the `/zh/` prefix, and the site navbar
+switches language with the page you are reading.
+
+- [首页：为 Vibe Coding 而生的主题设计器](https://decink.karboom.me/zh/)
 - [设计风格总览](https://decink.karboom.me/zh/styles/)
 - [瑞士国际主义](https://decink.karboom.me/zh/styles/swiss/)
 - [玻璃拟态](https://decink.karboom.me/zh/styles/glass/)
