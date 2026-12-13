@@ -7,6 +7,8 @@ import { componentCheatSheet, composePage } from '../src/ai/page-composer'
 import { compilePage } from '../src/preview/page-compiler'
 
 /** The tag each kit must emit for a plain page header. */
+// The React adapters alias their library twin's kit (src/ai/kits/index.ts), so
+// the emitted tags — and thus the expectations — are identical.
 const TAG: Record<string, RegExp> = {
   nuxtui: /<UButton/,
   element: /<el-button/,
@@ -14,6 +16,8 @@ const TAG: Record<string, RegExp> = {
   tdesign: /<t-button/,
   shadcn: /<ScButton/,
   antd: /<a-button/,
+  'react-shadcn': /<ScButton/,
+  'react-antd': /<a-button/,
 }
 
 // Guards the "frameworks stay decoupled" contract: every adapter compiles and

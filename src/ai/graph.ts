@@ -150,6 +150,13 @@ function offlineNode(state: GraphStateType): GraphUpdate {
     applied.push(...explanation.filter((e) => !e.includes('未识别')))
   }
 
+  // The rule composer emits Vue templates only; a sandbox without a page
+  // runtime gets an explanation instead of markup it cannot render.
+  if ((intent === 'page' || intent === 'both') && (state.ctx.pageSyntax ?? 'vue') === 'none') {
+    out.reply = t('ai.chat.noPageRuntime', { framework: state.ctx.frameworkLabel })
+    return { result: out }
+  }
+
   if (intent === 'page' || intent === 'both') {
     const page = composePage(state.ctx.framework, state.text)
     out.page = { title: page.title, template: page.template, blocks: page.blocks }

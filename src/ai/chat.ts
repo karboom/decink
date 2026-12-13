@@ -56,6 +56,8 @@ export interface ChatContext {
   framework: string
   frameworkLabel: string
   libraryVersion: string
+  /** What the active sandbox can render; `none` → never ask for a page. */
+  pageSyntax?: 'vue' | 'jsx' | 'none'
   controls: ControlDescriptor[]
   doc: ThemeDoc
   page?: { title: string; source: string } | null
@@ -95,6 +97,9 @@ const LAYOUT_RULES = [
 
 export function buildChatSystemPrompt(ctx: ChatContext): string {
   const zh = locale.value === 'zh-CN'
+  // A sandbox without a page runtime must not be handed a template it cannot
+  // compile; the field is dropped from the contract instead of ignored later.
+  const canPage = (ctx.pageSyntax ?? 'vue') !== 'none'
   return [
     `你是 decink Studio 的 UI 设计助手。当前框架：${ctx.frameworkLabel}（${ctx.libraryVersion}）。`,
     `当前主题：${themeSummary(ctx.doc)}。`,
@@ -107,12 +112,16 @@ export function buildChatSystemPrompt(ctx: ChatContext): string {
     '  "reply": "面向用户的简短说明（与用户同语言）",',
     '  "intent": "theme" | "page" | "both" | "none",',
     '  "patch": { 仅 intent 含 theme 时给出：稀疏 IR，键名用下面的点路径 },',
-    '  "page": { "title": "页面名", "template": "Vue 模板字符串" }  // 仅 intent 含 page 时给出',
+    canPage
+      ? '  "page": { "title": "页面名", "template": "Vue 模板字符串" }  // 仅 intent 含 page 时给出'
+      : '  // 当前框架的预览沙箱还没有页面运行时：不要输出 page 字段，intent 只能是 theme 或 none',
     '}',
     '',
     `主题可用字段（其余一律不要输出）：\n${controlLines(ctx.controls).join('\n')}`,
     '',
-    `页面模板规则：\n${LAYOUT_RULES}`,
+    canPage
+      ? `页面模板规则：\n${LAYOUT_RULES}`
+      : '页面模板规则：当前框架不支持生成页面（只有主题可用）。用户要求做页面时，说明该框架的预览暂只提供组件墙，并给出可选的其他框架。',
     '',
     `${ctx.frameworkLabel} 可用组件：`,
     componentCheatSheet(ctx.framework),
