@@ -4,6 +4,15 @@
   "private": true,
   "type": "module",
   "description": "AI UI theme designer - MVP (framework-agnostic IR -> deterministic compile -> isolated preview)",
+  "license": "Apache-2.0",
+  "homepage": "https://decink.karboom.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/karboom/decink.git"
+  },
+  "bugs": {
+    "url": "https://github.com/karboom/decink/issues"
+  },
   "workspaces": [
     "docs"
   ],

@@ -9,8 +9,15 @@
   <img src="https://img.shields.io/badge/Vue-3.x-42b883?logo=vue.js&logoColor=white" alt="Vue 3"/>
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white" alt="TypeScript"/>
   <img src="https://img.shields.io/badge/Vite-6.x-646cff?logo=vite&logoColor=white" alt="Vite"/>
-  <img src="https://img.shields.io/badge/version-0.1.0-blue" alt="Version"/>
+  <a href="https://github.com/karboom/decink"><img src="https://img.shields.io/badge/version-0.1.0-blue" alt="Version"/></a>
+  <a href="https://decink.karboom.me/studio/"><img src="https://img.shields.io/badge/studio-open-646cff" alt="Open the studio"/></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green" alt="License"/></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/karboom/decink">GitHub</a> ·
+  <a href="https://decink.karboom.me/">文档</a> ·
+  <a href="https://decink.karboom.me/studio/">Studio</a>
 </p>
 
 <p align="center">
@@ -33,8 +40,8 @@
 ## ✨ 特性
 
 - 🎯 **框架无关 IR**（`ThemeDoc`）为唯一事实源
-- 🖥️ **六框架并行**：Nuxt UI / Element Plus / PrimeVue / TDesign / shadcn-vue / Ant Design Vue，各带独立沙箱与组件墙；顶栏「框架」下拉热切换，IR 不变、沙箱即时重渲染
-- 🏷️ **多套 design token 词汇**：同一份 IR 按目标体系映射到各自的令牌词汇（`--ui-*` / `--el-*` / `--p-*` / `--td-*` / shadcn HSL 三元组 / AntD ConfigProvider token）+ 统一语义层（`--app-*`），换体系只需加一个 adapter
+- 🖥️ **八框架并行**：Nuxt UI / Element Plus / PrimeVue / TDesign / shadcn-vue / Ant Design Vue，加上 shadcn/ui 与 Ant Design 5 的 React 沙箱（React 18 + 独立入口），各带独立沙箱与组件墙；顶栏「框架」下拉按 Vue / React 分区（带框架图标）热切换，IR 不变、沙箱即时重渲染
+- 🏷️ **多套 design token 词汇**：同一份 IR 按目标体系映射到各自的令牌词汇（`--ui-*` / `--el-*` / `--p-*` / `--td-*` / shadcn HSL 三元组 / AntD ConfigProvider token）+ 统一语义层（`--app-*`），换体系只需加一个 adapter；同一令牌层被 Vue 与 React 两侧共享（shadcn ↔ shadcn/ui、ant-design-vue 4 ↔ antd 5）
 - 🎛️ **Schema 驱动控制面板**：由 adapter `capabilities` 自动生成，覆盖色彩 / 背景与边框 / 形状 / 高度与阴影 / 密度 / 排版 / 动效（每个框架约 30–36 项），分区域可折叠；不再显示各框架的原始属性名
 - 🖼️ **隔离 iframe 预览**：组件墙 Gallery + 预制业务页面 + 「自定义」画布，随主题实时刷新；组件墙是四列瀑布流，26 个贴片覆盖 7 类业务场景（表单 / 好友 / 消息 / 搜索筛选 / 任务日程 / 交易 / 数据），不带分区标题，一片就是一段能看懂的场景片段
 - 🎨 **18 套设计语言预设**：历史流派 / 产品设计系统 / 视觉趋势三族（瑞士国际主义、包豪斯、装饰艺术、北欧、侘寂、孟菲斯、千禧、Apple HIG、Material 3、Fluent 2、IBM Carbon、Stripe、Linear、Vercel Geist、玻璃拟态、新粗野主义、新拟态、便当格）；每套是一组 IR patch（种子色 + 描边 + 投影性格 + 材质 + 密度 + 字阶 + 缓动），不只是一张色板
@@ -49,6 +56,7 @@
 ## 🚀 快速开始
 
 ```bash
+git clone https://github.com/karboom/decink.git && cd decink
 npm install
 npm run dev      # 打开 http://localhost:5173
 npm run build    # 产物输出到 dist/
@@ -62,7 +70,7 @@ AI_KEY=sk-... npm test
 # 可选：AI_BASE_URL、AI_MODEL（默认 qwen3.8-flash）
 ```
 
-覆盖两条能力：按当前框架（Nuxt UI / Element Plus / PrimeVue / TDesign / shadcn-vue / Ant Design Vue）生成可编译页面；按自然语言修改主题并落到合法 `ThemeDoc`。
+覆盖两条能力：按当前框架生成可编译页面；按自然语言修改主题并落到合法 `ThemeDoc`。八个沙箱（Nuxt UI / Element Plus / PrimeVue / TDesign / shadcn-vue / Ant Design Vue + React 版 shadcn/ui 与 antd 5）共用同一套页面方言（HTML + 字面量 `v-for` + `{{插值}}` + `:prop`）：Vue 侧走 `@vue/compiler-dom` 运行时编译，React 侧由 `src/preview-react/page-compiler.tsx` 把同一棵 AST 解释成 React 元素，组件分别注册在 `page-registry-shadcn/antd.tsx`（`Sc*` / `a-*` 标签名与 Vue 沙箱完全一致）。
 
 进入 studio 后先选框架，左侧调主题、右侧看沙箱；顶栏「框架」下拉随时热切。AI 相关功能需在顶栏「设置」接入 OpenAI 兼容端点，或显式开启离线规则引擎。
 
@@ -174,6 +182,8 @@ AI_KEY=sk-... npm test
 | TDesign | `--td-*` | brand / error / warning / success 1–10 阶梯、bg / text / border / radius / shadow、`--td-comp-*` 密度 | `native / approx` |
 | shadcn-vue | HSL 三元组 | `--primary` / `--background` / `--border` / `--radius` 等裸 HSL 令牌，与 IR 的 `hsl()` 直通 | `native / approx` |
 | Ant Design Vue | ConfigProvider token | 无 CSS 变量主题：运行时把 token 对象推给响应式 `a-config-provider`，暗色切 `darkAlgorithm` | `native / approx` |
+| shadcn/ui (React) | HSL 三元组 | 与 shadcn-vue 同一套令牌契约：`compile` 产物逐字节相同，React 组件集复用同一份 `shadcn.css` | `native / approx` |
+| Ant Design 5 (React) | ConfigProvider token | 复用 ant-design-vue 的 token 计算（两库 token 命名一致），经 `core/theme-bridge` 推给 React 的 `<ConfigProvider>` | `native / approx` |
 
 - **令牌有层级**：IR 种子（颜色 / 圆角 / 阴影 / 排版 / 动效）→ 设计体系原始 token（`--ui-*` / `--el-*`）→ 语义别名（`--app-*`）。业务页只消费语义层，换体系不改页面。
 - **颜色默认用 `hsl()` 表达**：IR 默认值、控制面板、预览 CSS、导出产物（`main.css` / `theme.json` / Element 色阶）统一是 `hsl(H S% L%)`（带透明度时 `hsl(… / a)`）；输入侧仍接受 `hex` 与 `rgb()`，用于预设、导入与旧版本保存的主题。
@@ -229,7 +239,7 @@ AI_KEY=sk-... npm test
 
 ## 🌍 多语言（i18n）
 
-顶栏 🌐 下拉切换 **中文 / English**，选择持久化到 localStorage。文案集中在 `src/i18n/index.ts`（`zh` / `en` 两份字典），`t(key, params?)` 做插值；字段名按 IR key 翻译（`control.<key>`），缺失时回退到 descriptor 标签；分组、预设主题、预设页标签同理。新增语言只需补一份字典。
+顶栏 🌐 下拉切换 **中文 / English**，选择持久化到 localStorage。文案集中在 `src/i18n/dict.ts`（`zh` / `en` 两份纯数据字典，React 沙箱也读它），`t(key, params?)` 做插值；字段名按 IR key 翻译（`control.<key>`），缺失时回退到 descriptor 标签；分组、预设主题、预设页标签同理。新增语言只需补一份字典。
 
 > 预设业务页正文为示例数据，暂保持中文。
 
@@ -263,13 +273,15 @@ src/
     protocol.ts     postMessage 协议（带 PROTOCOL_VERSION）
   adapter/
     types.ts        ControlDescriptor / CapabilityManifest / ThemeAdapter
-    index.ts        adapter 注册表（import.meta.glob 自动发现，含 sandbox 入口）
+    index.ts        adapter 注册表（显式登记，顺序即框架选择器顺序；docs 构建也读它）
     nuxtui.ts       Nuxt UI manifest + compile + runtimeApply（--ui-*）
     element.ts      Element Plus manifest + compile + runtimeApply（--el-* + 色阶派生）
     prime.ts        PrimeVue manifest + compile + runtimeApply（--p-* + definePreset 导出）
     tdesign.ts      TDesign manifest + compile + runtimeApply（--td-* + 密度映射）
     shadcn.ts       shadcn-vue manifest + compile + runtimeApply（HSL 三元组）
     antd.ts         Ant Design Vue manifest + compile + runtimeApply（ConfigProvider token，经 core/theme-bridge）
+    react-shadcn.ts shadcn/ui（React）：复用 shadcn.ts 的令牌与 runtimeApply，只换 id / 标签 / 沙箱入口
+    react-antd.ts   Ant Design 5（React）：复用 antd.ts 的 token 计算，emitTheme 给 React ConfigProvider
   ai/
     sanitize.ts     不可信 patch → 合法稀疏 IR（白名单/clamp/对比度）
     nl-patch.ts     规则版 NL → patch（离线回退）
@@ -283,6 +295,7 @@ src/
     PreviewApp.vue  监听 postMessage 并 runtimeApply 到根节点
     page-context.ts 向「自定义」页注入生成模板（provide/inject）
     page-compiler.ts 运行时模板编译：<template>/<style> 提取、剥离 <script>、@vue/compiler-dom → render
+    page-source.ts  SFC 拆解与大小上限（纯字符串处理，Vue 与 React 两个编译器共用）
     Gallery.vue     Nuxt UI 组件墙：7 个业务场景 26 个贴片（表单/好友/消息/搜索筛选/任务日程/交易/数据）
     ElementGallery.vue Element Plus 组件墙：同一套贴片，控件换成真实 el-*（size=small）
     PrimeGallery.vue / TdesignGallery.vue / ShadcnGallery.vue / AntdGallery.vue
@@ -299,8 +312,19 @@ src/
       *.vue         各交互页面（自动演示受 animate 控制）
     presets.css     页面样式，全部基于 --app-* 语义令牌
     styles.css      沙箱基础样式 + `.u-*` 原语（--ui-* 变量驱动，供导出与自定义模板复用）
+  preview-react/
+    boot.tsx        React 沙箱公共入口：postMessage 协议 + runtimeApply + createRoot
+    SandboxBoundary.tsx  渲染错误边界（对应 Vue 的 RenderBoundary.vue）
+    page-compiler.tsx    同一棵模板 AST 解释成 React 元素（v-if / v-for / 插值）
+    page-registry-{shadcn,antd}.tsx  标签名与 Vue 沙箱一致的组件注册表
+    i18n.ts         只读 i18n/dict 的取词函数（不引入 vue / localStorage）
+    main-shadcn.tsx / main-antd.tsx  两个 React 沙箱入口
+    gallery/        React 组件墙（shadcn / antd）
+    components/shadcn/   copy-in 组件集，类名与 shadcn.css 对齐
+    components/antd-provider.tsx  订阅 theme-bridge 的 <ConfigProvider>
   i18n/
-    index.ts        轻量 i18n：zh/en 字典 + t()/tControl + 切换与持久化
+    dict.ts         纯数据字典（zh / en），宿主与两个 React 沙箱共用（无 vue / localStorage）
+    index.ts        轻量封装：locale ref + t()/tControl + 切换与持久化
   host/
     main.ts / App.vue / store.ts
     themePresets.ts 18 套设计语言预设（movement / system / trend）
@@ -326,7 +350,7 @@ src/
 
 ## 🤝 参与
 
-MVP 阶段，issue 与 PR 都欢迎。建议先开 issue 讨论改动范围，PR 保持单点变更；新增设计体系请参照「加一套设计体系 = 加一个 adapter」。
+MVP 阶段，[issue](https://github.com/karboom/decink/issues) 与 [PR](https://github.com/karboom/decink/pulls) 都欢迎。建议先开 issue 讨论改动范围，PR 保持单点变更；新增设计体系请参照「加一套设计体系 = 加一个 adapter」。
 
 ## 📄 License
 
