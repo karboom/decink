@@ -25,6 +25,9 @@ const AVATAR = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 const TAGLINE_EN = 'An AI UI theme designer. Describe the interface style you want, and decink turns it into a theme for the framework you already use.'
 const TAGLINE_ZH = 'AI UI 主题设计器。描述你想要的界面风格，decink 把它变成你正在使用的框架的主题。'
 
+/** Shared by `titleTemplate` and `og:title` so the tab and the card cannot drift. */
+const SITE_SUFFIX = ' · decink'
+
 /** `/styles/swiss/index.md` → `/styles/swiss/`; `index.md` → `/`. */
 function routeOf(relativePath: string): string {
   const stripped = relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
@@ -74,7 +77,9 @@ function localeScript(): string {
 export default defineConfig({
   base: BASE,
   title: 'decink',
-  titleTemplate: ':title · decink',
+  // A function is NOT supported here: VitePress 1.6 stringifies it into the tag.
+  // Keep the literal in sync with SITE_SUFFIX, which og:title reuses.
+  titleTemplate: `:title${SITE_SUFFIX}`,
   description: `${TAGLINE_EN} Changes are recorded in a framework-agnostic token document, then compiled into Nuxt UI, Element Plus, PrimeVue, TDesign, shadcn and Ant Design Vue themes.`,
   lang: 'en-US',
   // Directory-style URLs: `docs/styles/swiss/index.md` → `/styles/swiss/` on OSS
@@ -182,6 +187,12 @@ export default defineConfig({
     const { isZh, en, zh } = localizedRoutes(rel)
     const url = HOST + routeOf(rel)
     const isHome = routeOf(rel) === '/' || routeOf(rel) === '/zh/'
+    // `pageData.title` is the untamplated page title and `pageData.description` is
+    // empty for pages without frontmatter, so both get a fallback here.
+    const pageTitle = pageData.title || 'decink'
+    const ogTitle = pageTitle.endsWith(SITE_SUFFIX) ? pageTitle : `${pageTitle}${SITE_SUFFIX}`
+    const ogDescription = pageData.description || (isZh ? TAGLINE_ZH : TAGLINE_EN)
+    const ogImage = `${HOST}/og/decink-${isZh ? 'zh' : 'en'}.png`
     const head: HeadConfig[] = [
       ['link', { rel: 'canonical', href: url }],
       ['link', { rel: 'alternate', hreflang: 'en', href: HOST + en }],
@@ -193,8 +204,17 @@ export default defineConfig({
       ['meta', { property: 'og:locale', content: isZh ? 'zh_CN' : 'en_US' }],
       ['meta', { property: 'og:locale:alternate', content: isZh ? 'en_US' : 'zh_CN' }],
       ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-      // TODO(before launch): ship public/og/decink-{en,zh}.png, then re-enable.
-      // ['meta', { property: 'og:image', content: `${HOST}/og/decink-${isZh ? 'zh' : 'en'}.png` }],
+      // VitePress renders <title> and <meta name="description"> but no Open Graph
+      // pair, and a shared link with only og:url falls back to the bare URL.
+      ['meta', { property: 'og:title', content: ogTitle }],
+      ['meta', { property: 'og:description', content: ogDescription }],
+      // Static PNGs from `deploy/og/card.html` (see `deploy/make_og.sh`): crawlers
+      // do not run the page, so a client-rendered card would never be seen.
+      ['meta', { property: 'og:image', content: ogImage }],
+      ['meta', { property: 'og:image:width', content: '1200' }],
+      ['meta', { property: 'og:image:height', content: '630' }],
+      ['meta', { property: 'og:image:alt', content: isZh ? 'decink · AI UI 主题设计器' : 'decink · AI UI theme designer' }],
+      ['meta', { name: 'twitter:image', content: ogImage }],
     ]
 
     // Structured data: the entity on the home page, one article per style page.

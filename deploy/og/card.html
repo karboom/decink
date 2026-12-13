@@ -1,0 +1,237 @@
+<!doctype html>
+<!--
+  Source of the Open Graph cards at https://decink.karboom.me/og/decink-{en,zh}.png.
+  One file, two locales: ?lang=zh picks the Chinese copy. Render with
+  `bash deploy/make_og.sh`, which pins the viewport to 1200x630 (1.91:1, the ratio
+  every crawler crops to). The PNGs are committed; nothing here runs at build time.
+
+  Text lives in COPY below instead of in the markup so both locales share one
+  layout: a Chinese headline that needs three lines would otherwise need its own
+  CSS, and the two cards would drift apart every time one of them is edited.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --bg: #0f1216;
+        --panel: #171a1f;
+        --line: #2a3038;
+        --ink: #f4f6f8;
+        --muted: #9aa4b2;
+        --brand: #646cff;
+        --font: 'Noto Sans', 'Noto Sans CJK SC', 'DejaVu Sans', sans-serif;
+        --mono: 'Noto Sans Mono', 'DejaVu Sans Mono', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        font-family: var(--font);
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      /* Everything has to fit inside 630 minus the padding. The frame is a flex
+         column, so an overflowing block is silently clipped by `overflow: hidden`
+         on <body> — make_og.sh checks the four edge strips for ink after each
+         render, because that failure is invisible in the file itself. */
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        padding: 54px 72px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        background:
+          radial-gradient(820px 460px at 90% -14%, rgba(100, 108, 255, 0.22), transparent 62%),
+          radial-gradient(620px 380px at -6% 112%, rgba(28, 196, 178, 0.12), transparent 60%),
+          var(--bg);
+      }
+      /* Hairline frame: the card sits on white in most chat previews. */
+      .card::after {
+        content: '';
+        position: absolute;
+        inset: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 18px;
+        pointer-events: none;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .mark {
+        width: 46px;
+        height: 46px;
+        flex: none;
+      }
+      .wordmark {
+        font-size: 34px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .pill {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 20px;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 20px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .kicker {
+        margin-top: 34px;
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--brand);
+      }
+      h1 {
+        margin: 14px 0 0;
+        font-size: 76px;
+        line-height: 1.08;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        max-width: 1010px;
+      }
+      h1 .dim {
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .lead {
+        margin-top: 18px;
+        font-size: 25px;
+        line-height: 1.42;
+        color: var(--muted);
+        max-width: 980px;
+      }
+      .strip {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 18px;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 15px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .sw {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        flex: none;
+      }
+      .dot {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        flex: none;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+      }
+      .squ {
+        width: 22px;
+        height: 22px;
+        border-radius: 3px;
+        flex: none;
+        border: 2px solid var(--muted);
+      }
+      footer {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: baseline;
+        gap: 24px;
+        font-size: 21px;
+        color: var(--muted);
+      }
+      .fw {
+        letter-spacing: 0.01em;
+      }
+      .url {
+        margin-left: auto;
+        font-family: var(--mono);
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <header>
+        <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="0.6" y="0.6" width="22.8" height="22.8" rx="5" fill="#171a1f" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
+          <g fill="none" stroke="#fff" stroke-width="1.7">
+            <rect x="5.5" y="5.5" width="5" height="5" rx="1.2" />
+            <rect x="13.5" y="5.5" width="5" height="5" rx="1.2" />
+            <rect x="5.5" y="13.5" width="5" height="5" rx="1.2" />
+            <rect x="13.5" y="13.5" width="5" height="5" rx="1.2" />
+          </g>
+        </svg>
+        <span class="wordmark">decink</span>
+        <span class="pill" id="pill">v1.0</span>
+      </header>
+
+      <div class="kicker" id="kicker"></div>
+      <h1 id="h1"></h1>
+      <p class="lead" id="lead"></p>
+
+      <div class="strip">
+        <span class="chip"><span class="sw" style="background: #646cff"></span>--primary</span>
+        <span class="chip"><span class="sw" style="background: #1c2128"></span>--surface</span>
+        <span class="chip"><span class="squ"></span>radius</span>
+        <span class="chip"><span class="dot" style="background: #1f6feb"></span>elevation</span>
+        <span class="chip" id="chip-styles"></span>
+      </div>
+
+      <footer>
+        <span class="fw">Nuxt UI · Element Plus · PrimeVue · TDesign · shadcn · Ant Design · React 18</span>
+        <span class="url" id="url">decink.karboom.me</span>
+      </footer>
+    </div>
+
+    <script>
+      const COPY = {
+        en: {
+          kicker: 'AI UI theme designer',
+          h1: ['Describe the interface.', 'Get the theme.'],
+          lead: 'Plain words become a framework-agnostic token document, compiled into CSS variables and configuration for the stack you already use.',
+          styles: '18 design styles',
+        },
+        zh: {
+          kicker: 'AI UI 主题设计器',
+          h1: ['描述你想要的界面风格，', '拿到框架能用的主题。'],
+          lead: '自然语言先落进一份框架无关的令牌文档，再编译成 CSS 变量与配置。八个框架，同一份 IR。',
+          styles: '18 套设计风格',
+        },
+      }
+      const lang = /[?&]lang=zh/.test(location.search) ? 'zh' : 'en'
+      const c = COPY[lang]
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+      document.getElementById('kicker').textContent = c.kicker
+      document.getElementById('h1').innerHTML =
+        c.h1[0] + '<br /><span class="dim">' + c.h1[1] + '</span>'
+      document.getElementById('lead').textContent = c.lead
+      document.getElementById('chip-styles').textContent = c.styles
+    </script>
+  </body>
+</html>
