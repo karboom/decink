@@ -1,0 +1,95 @@
+name: CI
+
+# Push and PR only: publishing stays a deliberate act (`bash deploy/make_product.sh`)
+# because the credentials and the CDN live outside this repository.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the running one moot.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: typecheck · unit tests · builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # `vite build` strips types without checking them, so a type error only ever
+      # surfaces here — never in the bundle that gets published.
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build studio
+        # VITE_BASE mirrors the mount point: the host HTML is served under /studio/,
+        # and a build with the wrong base compiles fine but 404s every chunk online.
+        env:
+          VITE_BASE: /studio/
+        run: npm run build
+
+      - name: Build docs
+        run: npm run docs:build
+
+      # Both checks below are invariants the live site cannot recover from silently:
+      # a mis-prefixed bundle loads a blank page, a missing card link ships a plain
+      # URL preview to every crawler.
+      - name: Verify release artifacts
+        run: |
+          set -eu
+          grep -q '/studio/assets/' dist/index.html
+          for f in docs/.vitepress/dist/index.html docs/.vitepress/dist/zh/index.html; do
+            grep -q 'property="og:image"' "$f"
+            grep -q 'property="og:title"' "$f"
+          done
+          grep -q 'og/decink-zh.png' docs/.vitepress/dist/zh/index.html
+          for f in docs/public/og/decink-en.png docs/public/og/decink-zh.png; do
+            file "$f" | grep -q '1200 x 630'
+          done
+
+  ai:
+    name: live model suite
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # These tests call a real endpoint on purpose and fail when the key is
+      # missing, so the job is inert until AI_KEY is configured. Fork pull
+      # requests never receive secrets and therefore report as skipped.
+      - name: Run AI suite
+        env:
+          AI_KEY: ${{ secrets.AI_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+        run: |
+          set -eu
+          if [ -z "${AI_KEY}" ]; then
+            echo "::notice title=AI suite skipped::No AI_KEY secret configured."
+            exit 0
+          fi
+          npm run test:ai
