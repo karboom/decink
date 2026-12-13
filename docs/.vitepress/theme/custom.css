@@ -198,6 +198,11 @@
   max-width: 620px;
 }
 
+/* The hero leads with the H1 now — no eyebrow above it, so no top offset. */
+.dxl-hero__copy > .dxl-h1:first-child {
+  margin-top: 0;
+}
+
 .dxl-actions {
   display: flex;
   flex-wrap: wrap;
@@ -258,7 +263,9 @@
 
 .dx-fw {
   display: grid;
-  grid-template-columns: repeat(var(--dx-cols, 3), minmax(0, 1fr));
+  /* auto-fill rather than the raw column count: a card needs ~300px to keep its
+     text and its status badge legible, so a group never exceeds three per row. */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 10px;
   margin: 20px 0 0;
   max-width: calc(var(--dx-cols, 3) * 392px);
@@ -627,6 +634,93 @@ a.dx-style:hover {
 
   .dxl-steps > li {
     padding: 48px 15px 15px;
+  }
+}
+
+/* ------------------------------------------------------------- flow cards */
+
+/* The four moves as a pipeline: a badge, a label, one short line. Arrows live in
+   the gutter, so they only show where the flow really reads left to right. */
+.dx-flow {
+  display: grid;
+  gap: 12px;
+  margin: 26px 0 0;
+}
+
+@media (min-width: 640px) {
+  .dx-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .dx-flow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px;
+  }
+}
+
+.dx-flow__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  transition: border-color 0.18s;
+}
+
+.dx-flow__item:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.dx-flow__idx {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  background: var(--vp-c-brand-3);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+h3.dx-flow__title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--vp-c-text-1);
+}
+
+.dx-flow__body {
+  margin: 0;
+  font-size: 12.6px;
+  line-height: 1.6;
+  color: var(--vp-c-text-3);
+}
+
+@media (min-width: 1000px) {
+  .dx-flow__item::after {
+    content: '\2192';
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 36px;
+    margin-top: -11px;
+    font-size: 15px;
+    line-height: 22px;
+    text-align: center;
+    color: var(--vp-c-text-3);
+  }
+
+  .dx-flow__item:last-child::after {
+    content: none;
   }
 }
 

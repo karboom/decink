@@ -335,13 +335,15 @@ const FRAMEWORKS: {
     name: 'shadcn/ui (React)',
     runtime: 'React 18+',
     logo: 'shadcnui',
-    vocabulary: { en: 'CSS variables — closest match to the IR', zh: 'CSS 变量——与 IR 最接近的一层' },
+    adapter: 'react-shadcn',
+    vocabulary: { en: 'Same bare HSL triplets as shadcn-vue', zh: '与 shadcn-vue 同一套裸 HSL 三元组' },
   },
   {
     name: 'Ant Design v5 (React)',
     runtime: 'React 18+',
     logo: 'antdesign',
-    vocabulary: { en: 'ConfigProvider design tokens', zh: 'ConfigProvider 设计令牌' },
+    adapter: 'react-antd',
+    vocabulary: { en: 'ConfigProvider design tokens, shared with ant-design-vue', zh: '与 ant-design-vue 共用的 ConfigProvider 设计令牌' },
   },
   {
     name: 'MUI v6',
@@ -379,10 +381,6 @@ const COPY = {
     fields: 'fields',
     lines: 'lines',
     roles: 'colour roles',
-    plannedNote:
-      'An adapter is a capability manifest plus a compiler and a runtime apply step. Planned rows have no adapter in this repository, so their control count is left empty on purpose — **we do not publish support levels that do not exist**.',
-    exportNote:
-      'A preset is not exported as a screenshot of CSS. It is exported as data you can re-derive from: the sparse document, the variables it expands into, and the framework config that points at the right palette. No runtime dependency, no build plugin.',
   },
   zh: {
     mapped: '项受控已映射',
@@ -395,10 +393,6 @@ const COPY = {
     fields: '个字段',
     lines: '行',
     roles: '个颜色角色',
-    plannedNote:
-      '一个 adapter 就是能力清单 + 编译器 + 运行时应用三步。规划中的行在仓库里没有 adapter，所以受控项数刻意留空——**不存在的能力，我们不写进支持度表**。',
-    exportNote:
-      '预设不是导出成一段 CSS 快照，而是导出成可以再推导的数据：稀疏文档、它展开成的变量、以及指向正确调色板的框架配置。没有运行期依赖，也不需要构建插件。',
   },
 }
 
@@ -438,7 +432,10 @@ function renderFrameworks(lang: Lang): string {
         `<span class="dx-fw__group-name">${runtime}</span>` +
         `<span class="dx-fw__group-summary">${summary}</span>` +
         `</h3>`,
-      `<div class="dx-fw" style="--dx-cols:${items.length}">`,
+      // Three cards per row is the ceiling: each one carries a name, a control
+      // count, a vocabulary line and an absolutely positioned status badge, so a
+      // fourth or fifth column squeezes the text into a vertical mess.
+      `<div class="dx-fw" style="--dx-cols:${Math.min(items.length, 3)}">`,
     )
 
     for (const item of items) {
@@ -467,7 +464,6 @@ function renderFrameworks(lang: Lang): string {
     out.push('</div>', '')
   }
 
-  out.push(copy.plannedNote, '')
   return out.join('\n')
 }
 
@@ -602,16 +598,16 @@ function renderExports(lang: Lang): string {
   const rows: [string, string, string][] =
     lang === 'zh'
       ? [
-          ['theme.json', '导出的主题文档：种子色与 8 根轴，不含任何推导结果', `${fields} ${copy.fields}`],
-          ['main.css — Nuxt UI', '全部语义变量，含由同一组种子推导的暗色块', `${nuxt.css.split('\n').length} ${copy.lines}`],
-          ['main.css — Element Plus', '同一份 IR 派生 light-3/5/7/8/9 与 dark-2', `${element.css.split('\n').length} ${copy.lines}`],
-          ['app.config.ts', '把种子映射到最接近的 Nuxt 调色板', `${roles} ${copy.roles}`],
+          ['theme.json', '导出的主题文档，只含种子色与 8 根轴的取值', `${fields} ${copy.fields}`],
+          ['main.css — Nuxt UI', '全部语义变量，包含由同一组种子推导出的暗色区块', `${nuxt.css.split('\n').length} ${copy.lines}`],
+          ['main.css — Element Plus', '由同一份文档派生的 light-3/5/7/8/9 与 dark-2 色阶', `${element.css.split('\n').length} ${copy.lines}`],
+          ['app.config.ts', '把种子色映射到最接近的 Nuxt 调色板', `${roles} ${copy.roles}`],
         ]
       : [
-          ['theme.json', 'the theme document as exported: seeds plus the 8 axes, nothing derived', `${fields} ${copy.fields}`],
-          ['main.css — Nuxt UI', 'every semantic variable, dark block included', `${nuxt.css.split('\n').length} ${copy.lines}`],
-          ['main.css — Element Plus', 'derived light-3/5/7/8/9 and dark-2 from the same IR', `${element.css.split('\n').length} ${copy.lines}`],
-          ['app.config.ts', 'maps the seeds to the nearest Nuxt palette', `${roles} ${copy.roles}`],
+          ['theme.json', 'the theme document itself: seed values plus the 8 axes', `${fields} ${copy.fields}`],
+          ['main.css — Nuxt UI', 'all semantic variables, including the dark block', `${nuxt.css.split('\n').length} ${copy.lines}`],
+          ['main.css — Element Plus', 'light-3/5/7/8/9 and dark-2 scales derived from the same document', `${element.css.split('\n').length} ${copy.lines}`],
+          ['app.config.ts', 'maps the seed colours to the nearest Nuxt palette', `${roles} ${copy.roles}`],
         ]
   const out: string[] = ['<div class="dx-exports">']
   for (const [artifact, contents, size] of rows) {
@@ -623,7 +619,7 @@ function renderExports(lang: Lang): string {
       '</div>',
     )
   }
-  out.push('</div>', '', copy.exportNote, '')
+  out.push('</div>')
   return out.join('\n')
 }
 
