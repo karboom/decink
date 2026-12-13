@@ -31,7 +31,16 @@ let loadToken = 0
 // carries the deploy prefix (vite `base`), so the iframe still resolves when
 // the studio is served under a path such as /studio/.
 const sandboxBase = import.meta.env.BASE_URL
-const src = computed(() => `${sandboxBase}${getAdapter(props.framework).capabilities.sandbox}`)
+const capabilities = computed(() => getAdapter(props.framework).capabilities)
+const src = computed(() => `${sandboxBase}${capabilities.value.sandbox}`)
+
+// Sandboxes that run model-authored code (React/JSX) are served without
+// `allow-same-origin`, which turns the document into an opaque origin: the page
+// can then neither read the studio's localStorage (where the API key lives) nor
+// reach into the parent document.
+const sandboxAttr = computed(() =>
+  capabilities.value.isolated ? 'allow-scripts' : 'allow-scripts allow-same-origin',
+)
 
 watch(src, () => {
   ready.value = false
@@ -148,7 +157,7 @@ function onLoad() {
         ref="iframe"
         class="preview-frame__iframe"
         :src="src"
-        sandbox="allow-scripts allow-same-origin"
+        :sandbox="sandboxAttr"
         title="预览沙箱"
         @load="onLoad"
       />

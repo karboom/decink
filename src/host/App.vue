@@ -64,21 +64,42 @@ onBeforeUnmount(() => {
   tabResize?.disconnect()
 })
 
-/** Repository link — intentionally empty until the project page exists. */
-const GITHUB_URL = ''
+/** Repository link shown in the top bar. */
+const GITHUB_URL = 'https://github.com/karboom/decink'
 
-function onGithub(e: MouseEvent) {
-  // No URL yet: keep the affordance in place without navigating away.
-  if (!GITHUB_URL) e.preventDefault()
-}
+/** Runtime families, in picker order. Each gets a brand mark + section heading. */
+const FAMILIES = [
+  { id: 'vue' as const, label: 'Vue', icon: 'vue' },
+  { id: 'react' as const, label: 'React', icon: 'react' },
+]
 
-const frameworkOptions = computed(() =>
-  adapterList.map((a) => ({
-    value: a.id,
-    label: `${a.capabilities.label} · ${a.capabilities.libraryVersion}`,
-  })),
+// The picker is sectioned by runtime: shadcn and Ant Design each ship a Vue and
+// a React port, and a flat list reads as if every entry were a duplicate.
+const frameworkGroups = computed(() =>
+  FAMILIES.map((family) => ({
+    label: family.label,
+    icon: family.icon,
+    options: adapterList
+      .filter((a) => (a.capabilities.runtime ?? 'vue') === family.id)
+      .map((a) => ({
+        value: a.id,
+        label: `${a.capabilities.label} · ${a.capabilities.libraryVersion}`,
+      })),
+  })).filter((group) => group.options.length),
+)
+
+/** The trigger carries the active family's mark instead of a generic glyph. */
+const runtimeIcon = computed(
+  () => FAMILIES.find((f) => f.id === (adapter.value.capabilities.runtime ?? 'vue'))?.icon ?? 'cube',
 )
 const localeOptions = computed(() => LOCALES.map((l) => ({ value: l.id, label: l.label })))
+
+// Sandboxes declare which views they can actually render; a framework that has
+// only ported the component wall must not offer eight blank tabs.
+const visiblePresets = computed(() => {
+  const supported = adapter.value.capabilities.presets
+  return supported ? PRESETS.filter((p) => supported.includes(p.id)) : PRESETS
+})
 </script>
 
 <template>
@@ -94,9 +115,9 @@ const localeOptions = computed(() => LOCALES.map((l) => ({ value: l.id, label: l
 
         <SelectMenu
           :model-value="state.framework ?? ''"
-          :options="frameworkOptions"
+          :groups="frameworkGroups"
           variant="chip"
-          icon="cube"
+          :icon="runtimeIcon"
           :title="t('bar.framework')"
           :aria-label="t('bar.framework')"
           @update:model-value="(v) => selectFramework(String(v))"
@@ -106,7 +127,7 @@ const localeOptions = computed(() => LOCALES.map((l) => ({ value: l.id, label: l
       <nav ref="viewTabsEl" class="view-tabs" :aria-label="t('bar.views')">
         <span class="view-tabs__slider" :style="sliderStyle" aria-hidden="true" />
         <button
-          v-for="p in PRESETS"
+          v-for="p in visiblePresets"
           :key="p.id"
           class="view-tab"
           :class="{ active: state.preset === p.id }"
@@ -175,13 +196,11 @@ const localeOptions = computed(() => LOCALES.map((l) => ({ value: l.id, label: l
 
         <a
           class="icon-btn"
-          :href="GITHUB_URL || '#'"
-          :target="GITHUB_URL ? '_blank' : undefined"
-          :rel="GITHUB_URL ? 'noopener noreferrer' : undefined"
-          :aria-disabled="!GITHUB_URL"
+          :href="GITHUB_URL"
+          target="_blank"
+          rel="noopener noreferrer"
           :title="t('bar.github')"
           :aria-label="t('bar.github')"
-          @click="onGithub"
         >
           <Icon name="github" />
         </a>

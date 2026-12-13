@@ -112,6 +112,13 @@ export const state = reactive<StudioState>({
   settingsOpen: false,
 })
 
+// A stored view may belong to a framework that never ported it (React sandboxes
+// start with the wall only); fall back to the wall instead of a blank stage.
+{
+  const supported = adapterList.find((a) => a.id === state.framework)?.capabilities.presets
+  if (supported && !supported.includes(state.preset)) state.preset = 'gallery'
+}
+
 /** Opt in/out of the offline rule engine (persisted; default off). */
 export function setRulesFallback(on: boolean) {
   state.rulesFallback = on
@@ -181,6 +188,10 @@ export function selectFramework(id: string) {
   localStorage.setItem(`${STORAGE_KEY}.framework`, id)
   if (!(id in state.pages)) state.pages[id] = loadPage(id)
   if (!(id in state.chats)) state.chats[id] = loadChat(id)
+
+  // A sandbox that has not ported every view must not open on a blank tab.
+  const supported = adapterList.find((a) => a.id === id)?.capabilities.presets
+  if (supported && !supported.includes(state.preset)) state.preset = 'gallery'
 }
 
 export function setControl(key: string, value: unknown) {

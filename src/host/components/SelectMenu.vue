@@ -5,12 +5,23 @@ import Icon from './Icon.vue'
 interface SelectOption {
   label: string
   value: string | number | boolean
+  /** Optional leading glyph (used by the framework picker for family marks). */
+  icon?: string
+}
+
+interface SelectGroup {
+  label: string
+  icon?: string
+  options: SelectOption[]
 }
 
 const props = withDefaults(
   defineProps<{
     modelValue: string | number | boolean | null | undefined
-    options: SelectOption[]
+    /** Flat list. Ignored when `groups` is given. */
+    options?: SelectOption[]
+    /** Sectioned list: renders a heading per group and keeps one keyboard cursor. */
+    groups?: SelectGroup[]
     /** `chip` sits in the top bar; `field` matches the panel inputs. */
     variant?: 'chip' | 'field'
     icon?: string
@@ -18,7 +29,7 @@ const props = withDefaults(
     title?: string
     placeholder?: string
   }>(),
-  { variant: 'field' },
+  { variant: 'field', options: () => [], groups: undefined },
 )
 
 const emit = defineEmits<{ 'update:modelValue': [value: string | number | boolean] }>()
@@ -29,7 +40,28 @@ const triggerEl = ref<HTMLButtonElement | null>(null)
 const menuEl = ref<HTMLElement | null>(null)
 const menuStyle = ref<Record<string, string>>({})
 
-const selected = computed(() => props.options.find((o) => o.value === props.modelValue))
+/** One cursor over every option, groups or not: keyboard nav never lands on a heading. */
+const flat = computed<SelectOption[]>(() =>
+  props.groups?.length ? props.groups.flatMap((group) => group.options) : props.options,
+)
+
+type Row =
+  | { kind: 'group'; label: string; icon?: string }
+  | { kind: 'option'; option: SelectOption; index: number }
+
+const rows = computed<Row[]>(() => {
+  if (!props.groups?.length) return flat.value.map((option, index) => ({ kind: 'option', option, index }))
+  const out: Row[] = []
+  let index = 0
+  for (const group of props.groups) {
+    if (!group.options.length) continue
+    out.push({ kind: 'group', label: group.label, icon: group.icon })
+    for (const option of group.options) out.push({ kind: 'option', option, index: index++ })
+  }
+  return out
+})
+
+const selected = computed(() => flat.value.find((o) => o.value === props.modelValue))
 
 function toggle() {
   if (open.value) close()
@@ -37,9 +69,9 @@ function toggle() {
 }
 
 function openMenu() {
-  if (!props.options.length) return
+  if (!flat.value.length) return
   open.value = true
-  activeIndex.value = Math.max(0, props.options.findIndex((o) => o.value === props.modelValue))
+  activeIndex.value = Math.max(0, flat.value.findIndex((o) => o.value === props.modelValue))
   positionMenu(false)
   nextTick(() => {
     positionMenu(true)
@@ -77,7 +109,7 @@ function positionMenu(measure: boolean) {
 
   const menuRect = measure ? menuEl.value?.getBoundingClientRect() : undefined
   const menuW = menuRect?.width || rect.width
-  const menuH = menuRect?.height || Math.min(props.options.length, 8) * 34 + 10
+  const menuH = menuRect?.height || Math.min(rows.value.length, 8) * 34 + 10
 
   let left = rect.left
   if (left + menuW > vw - pad) left = Math.max(pad, vw - menuW - pad)
@@ -108,7 +140,8 @@ function reposition() {
 }
 
 function scrollActive() {
-  const item = menuEl.value?.children[activeIndex.value] as HTMLElement | undefined
+  // Indexed by attribute: group headings shift `children` positions.
+  const item = menuEl.value?.querySelector<HTMLElement>(`[data-index="${activeIndex.value}"]`)
   item?.scrollIntoView({ block: 'nearest' })
 }
 
@@ -119,7 +152,7 @@ function onDocMouseDown(e: MouseEvent) {
 }
 
 function onTriggerKeydown(e: KeyboardEvent) {
-  const { options } = props
+  const options = flat.value
   if (!open.value) {
     if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
       e.preventDefault()
@@ -194,21 +227,29 @@ onBeforeUnmount(() => close(false))
         role="listbox"
         :aria-label="ariaLabel"
       >
-        <button
-          v-for="(o, i) in options"
-          :key="String(o.value)"
-          type="button"
-          tabindex="-1"
-          class="sm-option"
-          :class="{ 'is-active': i === activeIndex, 'is-selected': o.value === modelValue }"
-          role="option"
-          :aria-selected="o.value === modelValue"
-          @mouseenter="activeIndex = i"
-          @click="choose(o)"
-        >
-          <span class="sm-option__label">{{ o.label }}</span>
-          <Icon v-if="o.value === modelValue" name="check" :size="14" class="sm-option__check" />
-        </button>
+        <template v-for="(row, i) in rows" :key="row.kind === 'group' ? `g:${row.label}` : String(row.option.value)">
+          <div v-if="row.kind === 'group'" class="sm-group" :class="{ 'sm-group--divided': i > 0 }" role="presentation">
+            <Icon v-if="row.icon" :name="row.icon" :size="13" class="sm-group__icon" />
+            <span class="sm-group__label">{{ row.label }}</span>
+          </div>
+
+          <button
+            v-else
+            type="button"
+            tabindex="-1"
+            class="sm-option"
+            :class="{ 'is-active': row.index === activeIndex, 'is-selected': row.option.value === modelValue }"
+            :data-index="row.index"
+            role="option"
+            :aria-selected="row.option.value === modelValue"
+            @mouseenter="activeIndex = row.index"
+            @click="choose(row.option)"
+          >
+            <Icon v-if="row.option.icon" :name="row.option.icon" :size="13" class="sm-option__icon" />
+            <span class="sm-option__label">{{ row.option.label }}</span>
+            <Icon v-if="row.option.value === modelValue" name="check" :size="14" class="sm-option__check" />
+          </button>
+        </template>
       </div>
     </Teleport>
   </div>

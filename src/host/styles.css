@@ -139,6 +139,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sm-option.is-active { background: var(--host-sunken); color: var(--host-text); }
 .sm-option.is-selected { color: var(--host-text); font-weight: 600; }
 .sm-option__check { color: var(--host-text); }
+.sm-option__icon { flex-shrink: 0; color: var(--host-text-3); }
+.sm-option.is-selected .sm-option__icon { color: currentColor; }
+
+/* Section heading inside a menu (e.g. Vue vs React in the framework picker).
+   Not focusable: the keyboard cursor only ever lands on options. */
+.sm-group {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 9px 5px;
+  color: var(--host-text-3);
+  font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+}
+.sm-group--divided {
+  margin-top: 4px; padding-top: 8px;
+  border-top: 1px solid var(--host-line);
+}
+.sm-group__icon { opacity: .75; }
+.sm-group__label { line-height: 1; }
 
 .view-tabs {
   position: relative;

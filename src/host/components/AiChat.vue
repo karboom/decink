@@ -165,6 +165,7 @@ function context(): ChatContext {
     framework: state.framework ?? 'nuxtui',
     frameworkLabel: adapter.value.capabilities.label,
     libraryVersion: adapter.value.capabilities.libraryVersion,
+    pageSyntax: adapter.value.capabilities.pageSyntax ?? 'vue',
     controls: controls.value,
     doc: state.doc,
     page: activePageForPrompt(),
@@ -195,7 +196,9 @@ function applyResult(res: Awaited<ReturnType<typeof askAssistant>>, snapshotId: 
     action.rejected = result.rejected
   }
 
-  if (res.page?.template.trim()) {
+  // A sandbox without a page runtime cannot compile one, whatever the model
+  // returned: drop it here instead of pushing a template into a stub canvas.
+  if (res.page?.template.trim() && adapter.value.capabilities.pageSyntax !== 'none') {
     const page = setPage({
       title: res.page.title,
       source: res.page.template,
