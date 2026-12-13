@@ -1,7 +1,7 @@
 # decink
 
 <p align="center">
-  <strong>AI UI theme designer · v0.1 (MVP)</strong><br/>
+  <strong>AI UI theme designer · v1.0</strong><br/>
   <sub>Natural language → design tokens → themes for eight frameworks</sub>
 </p>
 
@@ -13,6 +13,8 @@
   <img src="https://img.shields.io/badge/Vue-3.x-42b883?logo=vue.js&logoColor=white" alt="Vue 3"/>
   <img src="https://img.shields.io/badge/React-18.x-61dafb?logo=react&logoColor=black" alt="React 18"/>
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white" alt="TypeScript"/>
+  <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version 1.0.0"/></a>
+  <a href="https://github.com/karboom/decink/actions/workflows/ci.yml"><img src="https://github.com/karboom/decink/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"/></a>
   <a href="https://decink.karboom.me/studio/"><img src="https://img.shields.io/badge/studio-open-646cff" alt="Open the studio"/></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green" alt="License"/></a>
 </p>
@@ -90,7 +92,8 @@ A preset sets every axis (stroke, elevation character, material, density, type, 
 npm run dev          # studio, http://localhost:5173
 npm run build        # output in dist/
 npm run preview      # serve the production build
-npm test             # unit tests
+npm run typecheck    # tsc --noEmit — `vite build` strips types without checking them
+npm test             # unit tests: no network, no keys
 npm run docs:dev     # documentation site, http://localhost:5174
 npm run docs:build
 ```
@@ -98,8 +101,14 @@ npm run docs:build
 Tests that cover the AI features call a real endpoint and fail when the key is missing instead of skipping:
 
 ```bash
-AI_KEY=sk-... npm test     # optional: AI_BASE_URL, AI_MODEL (default qwen3.8-flash)
+AI_KEY=sk-... npm run test:ai     # optional: AI_BASE_URL, AI_MODEL (default qwen3.8-flash)
 ```
+
+CI (`.github/workflows/ci.yml`) runs the typecheck, the unit tests and both builds on every push and pull request. The live-model suite runs only when the `AI_KEY` repository secret is set.
+
+## Release
+
+Publishing stays manual: `bash deploy/make_product.sh` builds the studio and the docs, then uploads each to its own prefix (credentials in `local.env`, which is git-ignored). Run `S3_DRY_RUN=1 bash deploy/make_product.sh` to build without writing. The social cards are rendered by `bash deploy/make_og.sh` from `deploy/og/card.html`, and the resulting PNGs are committed, because the site build only copies `docs/public`.
 
 ## Limits
 
@@ -123,7 +132,7 @@ docs               documentation site (VitePress; framework tables and style car
 
 ## Contributing
 
-The project is at MVP stage. [Issues](https://github.com/karboom/decink/issues) and [pull requests](https://github.com/karboom/decink/pulls) are welcome. Please open an issue before a large change and keep pull requests single-purpose. Adding a design system means adding an adapter.
+v1.0 treats three things as the public surface: the token document (`ThemeDoc`, `version: 1`), the adapter contract, and the exported files. Breaking any of them means a major version. [Issues](https://github.com/karboom/decink/issues) and [pull requests](https://github.com/karboom/decink/pulls) are welcome — open an issue before a large change, keep pull requests single-purpose, and land `npm run typecheck && npm test` green. Adding a design system means adding an adapter. Releases are listed in [CHANGELOG.md](./CHANGELOG.md).
 
 ## License
 

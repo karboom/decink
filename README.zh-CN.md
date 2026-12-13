@@ -1,7 +1,7 @@
 # decink
 
 <p align="center">
-  <strong>AI UI 主题设计器 · v0.1 (MVP)</strong><br/>
+  <strong>AI UI 主题设计器 · v1.0</strong><br/>
   <sub>自然语言 → 设计令牌 → 八个框架的主题</sub>
 </p>
 
@@ -13,6 +13,8 @@
   <img src="https://img.shields.io/badge/Vue-3.x-42b883?logo=vue.js&logoColor=white" alt="Vue 3"/>
   <img src="https://img.shields.io/badge/React-18.x-61dafb?logo=react&logoColor=black" alt="React 18"/>
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript&logoColor=white" alt="TypeScript"/>
+  <a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.0.0-blue" alt="版本 1.0.0"/></a>
+  <a href="https://github.com/karboom/decink/actions/workflows/ci.yml"><img src="https://github.com/karboom/decink/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI 状态"/></a>
   <a href="https://decink.karboom.me/studio/"><img src="https://img.shields.io/badge/studio-open-646cff" alt="打开 Studio"/></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-green" alt="License"/></a>
 </p>
@@ -89,7 +91,8 @@ MUI v6 是 React 侧剩下的目标，尚未接入。逐受控项的支持度见
 npm run dev          # studio，http://localhost:5173
 npm run build        # 产物输出到 dist/
 npm run preview      # 预览生产构建
-npm test             # 单元测试
+npm run typecheck    # tsc --noEmit —— vite build 只剥类型、不做检查
+npm test             # 单元测试：不联网、不需要密钥
 npm run docs:dev     # 文档站，http://localhost:5174
 npm run docs:build
 ```
@@ -97,8 +100,14 @@ npm run docs:build
 涉及 AI 的测试走真实端点，缺少密钥即失败（不会跳过）：
 
 ```bash
-AI_KEY=sk-... npm test     # 可选 AI_BASE_URL、AI_MODEL，默认 qwen3.8-flash
+AI_KEY=sk-... npm run test:ai     # 可选 AI_BASE_URL、AI_MODEL，默认 qwen3.8-flash
 ```
+
+CI（`.github/workflows/ci.yml`）在每次 push 与 PR 上跑类型检查、单元测试和两端构建；AI 套件只有在仓库配置了 `AI_KEY` secret 时才执行。
+
+## 发布
+
+发布仍然手动：`bash deploy/make_product.sh` 构建 studio 与文档站，各自传到自己的前缀（凭证在 `local.env`，已被 gitignore）。加 `S3_DRY_RUN=1` 只构建不写。社交卡片由 `bash deploy/make_og.sh` 从 `deploy/og/card.html` 渲染，产出的 PNG 一并提交——文档站构建只 copy `docs/public`，不会重画。
 
 ## 边界
 
@@ -122,7 +131,7 @@ docs               文档站（VitePress，构建时从 adapter 反向生成框�
 
 ## 参与
 
-MVP 阶段，[issue](https://github.com/karboom/decink/issues) 与 [PR](https://github.com/karboom/decink/pulls) 都欢迎。改动前建议先开 issue 讨论范围，PR 保持单点变更。新增一个设计体系等于新增一个 adapter。
+v1.0 把三样东西视为公开契约：令牌文档（`ThemeDoc`，`version: 1`）、adapter 接口、以及导出的文件。改动其中任何一项就是主版本号。[issue](https://github.com/karboom/decink/issues) 与 [PR](https://github.com/karboom/decink/pulls) 都欢迎。改动前建议先开 issue 讨论范围，PR 保持单点变更，并让 `npm run typecheck && npm test` 保持绿色。新增一个设计体系等于新增一个 adapter。版本记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 许可证
 
