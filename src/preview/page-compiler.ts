@@ -9,9 +9,10 @@
 
 import * as Vue from 'vue'
 import { compile } from '@vue/compiler-dom'
+import { MAX_PAGE_SOURCE, splitSource } from './page-source'
 
-/** Upper bound for a generated page (REQUIREMENTS §6.1: 注入内容做大小上限). */
-export const MAX_PAGE_SOURCE = 160_000
+// Source splitting is framework-neutral and shared with the React sandbox.
+export { MAX_PAGE_SOURCE, splitSource } from './page-source'
 
 export interface CompiledPage {
   /** false only when the source is non-empty and failed to compile. */
@@ -23,58 +24,6 @@ export interface CompiledPage {
   error?: string
   /** Set when the model smuggled a `<script>` block in — dropped by design. */
   scriptDropped: boolean
-}
-
-function stripBlock(source: string, tag: string, content: string[]): string {
-  const open = new RegExp(`<${tag}(\\s[^>]*)?>`, 'gi')
-  const close = new RegExp(`</${tag}>`, 'gi')
-  let out = ''
-  let cursor = 0
-  let m: RegExpExecArray | null
-  while ((m = open.exec(source))) {
-    close.lastIndex = m.index
-    const end = close.exec(source)
-    if (!end) break
-    out += source.slice(cursor, m.index)
-    content.push(source.slice(m.index + m[0].length, end.index))
-    cursor = end.index + end[0].length
-    open.lastIndex = cursor
-  }
-  return out + source.slice(cursor)
-}
-
-/**
- * Find the body of the outermost `<template>` element, honouring nested
- * `<template>` (slot wrappers) which naive regexes clip.
- */
-function outerTemplateBody(source: string): string | null {
-  const open = /<template(\s[^>]*)?>/i.exec(source)
-  if (!open || open.index === undefined) return null
-  // Only treat it as a wrapper when it opens the document.
-  if (source.slice(0, open.index).trim().length) return null
-  const tag = /<template(\s[^>]*)?>|<\/template>/gi
-  let depth = 0
-  let m: RegExpExecArray | null
-  while ((m = tag.exec(source))) {
-    if (m[0][1] === '/') depth--
-    else depth++
-    if (depth === 0) return source.slice(open.index + open[0].length, m.index)
-  }
-  return source.slice(open.index + open[0].length)
-}
-
-/** Split an SFC-ish source into the parts the sandbox is willing to run. */
-export function splitSource(source: string): { template: string; css: string; scriptDropped: boolean } {
-  const styles: string[] = []
-  const scripts: string[] = []
-  let rest = stripBlock(source, 'script', scripts)
-  rest = stripBlock(rest, 'style', styles)
-  const body = outerTemplateBody(rest)
-  return {
-    template: (body ?? rest).trim(),
-    css: styles.join('\n').trim(),
-    scriptDropped: scripts.length > 0,
-  }
 }
 
 function describeError(err: unknown, template: string): string {
