@@ -29,8 +29,29 @@ export interface CapabilityManifest {
   sandbox: string
   /** false → listed in the framework switcher as "coming soon". */
   ready?: boolean
+  /**
+   * Runtime family. The studio groups the framework picker by it, so the same
+   * design system's Vue and React ports sit in separate sections. Defaults to
+   * `vue` (the original six sandboxes).
+   */
+  runtime?: 'vue' | 'react'
   controls: ControlDescriptor[]
   componentGallery: string[]
+  /**
+   * Dialect the generated page is written in. `vue` (default) is compiled at
+   * runtime by the Vue sandbox; `jsx` is compiled by the React sandbox; `none`
+   * means the sandbox has no page runtime yet, so the host must not ask the
+   * model for a page and must hide the「自定义」tab.
+   */
+  pageSyntax?: 'vue' | 'jsx' | 'none'
+  /** View tabs this sandbox can actually render. Missing → all presets. */
+  presets?: string[]
+  /**
+   * Sandbox documents from a different runtime (React) are served without
+   * `allow-same-origin`: model-authored code then runs in an opaque origin and
+   * cannot reach the studio's localStorage (where the API key lives).
+   */
+  isolated?: boolean
 }
 
 export interface CompileResult {
